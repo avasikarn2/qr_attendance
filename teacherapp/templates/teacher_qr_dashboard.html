@@ -1,0 +1,649 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Teacher QR Dashboard{% endblock %}
+
+{% block content %}
+<style>
+.page-header {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+	<div class="page-header mb-4">
+		<div class="text-end mb-3">
+			<small class="text-muted">
+				<i class="bi bi-arrow-repeat"></i>
+				อัปเดตอัตโนมัติทุก 10 วินาที
+				<span id="lastUpdated"></span>
+			</small>
+		</div>
+		<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+			<div>
+				<h3 class="fw-bold mb-1">
+					<i class="bi bi-qr-code-scan text-success"></i>
+					Teacher QR Dashboard
+				</h3>
+				<p class="text-muted mb-0">
+					จัดการ QR Code สำหรับการเช็กชื่อเข้าเรียน
+				</p>
+			</div>
+			<div class="badge bg-success fs-6 p-2">
+				{{ total_sessions }} Sessions
+			</div>
+			<a href="{% url 'teacher_main' %}"
+				class="btn btn-light">
+				<i class="bi bi-arrow-left"></i> Back To Teacher Main
+			</a>
+		</div>
+	</div>
+    <!-- FILTER -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <form method="GET">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            รายวิชา
+                        </label>
+
+                        <select name="subject" class="form-select">
+                            <option value="">ทุกรายวิชา</option>
+
+                            {% for subject in subjects %}
+                                <option value="{{ subject.id }}"
+                                    {% if selected_subject == subject.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+                                    {{ subject.code }} - {{ subject.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            ภาคเรียน
+                        </label>
+
+                        <select name="semester" class="form-select">
+                            <option value="">ทุกภาคเรียน</option>
+
+                            {% for sem in semesters %}
+                                <option value="{{ sem }}"
+                                    {% if selected_semester == sem %}selected{% endif %}>
+                                    {{ sem }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            ปีการศึกษา
+                        </label>
+
+                        <select name="year" class="form-select">
+                            <option value="">ทุกปีการศึกษา</option>
+
+                            {% for y in years %}
+                                <option value="{{ y }}"
+                                    {% if selected_year == y|stringformat:"s" %}selected{% endif %}>
+                                    {{ y }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-success flex-grow-1">
+                            <i class="bi bi-search"></i> ค้นหา
+                        </button>
+
+                        <a href="{% url 'teacher_qr_dashboard' %}"
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- SESSION LIST -->
+    {% regroup sessions by subject as subject_groups %}
+
+    {% for subject_group in subject_groups %}
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-success text-white py-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-book"></i>
+                    {{ subject_group.grouper.code }}
+                    - {{ subject_group.grouper.name }}
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                {% regroup subject_group.list by date as date_groups %}
+
+                {% for date_group in date_groups %}
+
+                    <div class="border rounded-3 p-3 mb-3">
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap mb-3 gap-2">
+
+                            <h6 class="fw-bold mb-0">
+                                <i class="bi bi-calendar-event text-success"></i>
+                                {{ date_group.grouper|date:"l, d F Y" }}
+                            </h6>
+
+                            <span class="badge bg-light text-dark border">
+                                {{ date_group.list|length }} คาบเรียน
+                            </span>
+
+                        </div>
+
+                        <div class="row g-3">
+
+                            {% for session in date_group.list %}
+
+                                <div class="col-12 col-md-6 col-xl-4">
+
+                                    <div class="card h-100 border shadow-sm">
+
+                                        <div class="card-body">
+
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+
+                                                <div>
+                                                    <div class="fw-bold">
+                                                        {{ session.start_time|time:"H:i" }}
+                                                        -
+                                                        {{ session.end_time|time:"H:i" }}
+                                                    </div>
+
+                                                    <small class="text-muted">
+                                                        {% if session.classroom %}
+                                                            {{ session.classroom.building.name }}
+                                                            / {{ session.classroom.room_number }}
+                                                        {% else %}
+                                                            {{ session.building|default:"ไม่ระบุห้องเรียน" }}
+                                                        {% endif %}
+                                                    </small>
+                                                </div>
+
+                                                <span class="badge bg-{{ session.qr_status_color }}">
+                                                    {{ session.qr_status_label }}
+                                                </span>
+
+                                            </div>
+											<!-- LIVE ATTENDANCE COUNTER -->
+											<div class="attendance-counter border rounded-3 p-3 mb-3"
+												 data-session-id="{{ session.id }}">
+
+												<div class="d-flex justify-content-between align-items-center mb-2">
+													<strong class="small">
+														<i class="bi bi-people-fill text-success"></i>
+														Attendance Live
+													</strong>
+
+													<span class="badge bg-success live-indicator">
+														LIVE
+													</span>
+												</div>
+
+												<div class="row text-center g-2">
+
+													<div class="col-4">
+														<div class="text-success fw-bold fs-4 checked-count">
+															...
+														</div>
+														<small class="text-muted">สแกนแล้ว</small>
+													</div>
+
+													<div class="col-4">
+														<div class="text-danger fw-bold fs-4 remaining-count">
+															...
+														</div>
+														<small class="text-muted">ยังไม่สแกน</small>
+													</div>
+
+													<div class="col-4">
+														<div class="fw-bold fs-4 total-count">
+															...
+														</div>
+														<small class="text-muted">ทั้งหมด</small>
+													</div>
+
+												</div>
+
+												<div class="progress mt-3" style="height: 9px;">
+													<div class="progress-bar bg-success attendance-progress"
+														 role="progressbar"
+														 style="width: 0%;"
+														 aria-valuemin="0"
+														 aria-valuemax="100"
+														 aria-valuenow="0">
+													</div>
+												</div>
+
+												<div class="text-end mt-2">
+													<small class="text-muted attendance-rate">
+														0% Attendance
+													</small>
+												</div>
+
+											</div>
+
+                                            {% if session.qr_code %}
+
+                                                <div class="text-center mb-3">
+
+                                                    <img src="{{ session.qr_code.url }}"
+                                                         class="img-fluid qr-thumbnail"
+                                                         alt="QR Code"
+                                                         data-bs-toggle="modal"
+                                                         data-bs-target="#qrModal"
+                                                         data-qr="{{ session.qr_code.url }}"
+                                                         data-subject="{{ session.subject.name }}"
+                                                         data-date="{{ session.date|date:'d/m/Y' }}"
+                                                         data-time="{{ session.start_time|time:'H:i' }} - {{ session.end_time|time:'H:i' }}">
+
+                                                </div>
+
+                                                <div class="d-grid gap-2">
+
+                                                    <button type="button"
+                                                            class="btn btn-success btn-sm"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#qrModal"
+                                                            data-qr="{{ session.qr_code.url }}"
+                                                            data-subject="{{ session.subject.name }}"
+                                                            data-date="{{ session.date|date:'d/m/Y' }}"
+                                                            data-time="{{ session.start_time|time:'H:i' }} - {{ session.end_time|time:'H:i' }}">
+
+                                                        <i class="bi bi-arrows-fullscreen"></i>
+                                                        ขยาย QR Code
+                                                    </button>
+
+                                                    <a href="{{ session.qr_code.url }}"
+                                                       download
+                                                       class="btn btn-outline-primary btn-sm">
+
+                                                        <i class="bi bi-download"></i>
+                                                        ดาวน์โหลด QR
+                                                    </a>
+
+                                                </div>
+
+                                            {% else %}
+
+                                                <div class="text-center py-4 text-muted">
+                                                    <i class="bi bi-qr-code fs-1"></i>
+                                                    <p class="mb-0 mt-2">
+                                                        ยังไม่มี QR Code
+                                                    </p>
+                                                </div>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                        <div class="card-footer bg-white small text-muted">
+                                            Session ID: {{ session.id }}
+                                            {% if session.session_code %}
+                                                | {{ session.session_code }}
+                                            {% endif %}
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+
+    {% empty %}
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+
+                <i class="bi bi-calendar-x display-3 text-muted"></i>
+
+                <h5 class="mt-3">ไม่พบข้อมูล QR Code</h5>
+
+                <p class="text-muted">
+                    กรุณาตรวจสอบรายวิชา ภาคเรียน หรือปีการศึกษา
+                </p>
+
+            </div>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- QR FULLSCREEN MODAL -->
+<div class="modal fade" id="qrModal" tabindex="-1" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header bg-success text-white">
+
+                <div>
+                    <h5 class="modal-title mb-1">
+                        QR Code Attendance
+                    </h5>
+
+                    <small id="qrInfo"></small>
+                </div>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body text-center p-4">
+
+                <img id="modalQrImage"
+                     src=""
+                     class="img-fluid"
+                     style="width:100%; max-width:430px;"
+                     alt="QR Code">
+
+                <h5 id="modalSubject" class="mt-3 fw-bold"></h5>
+
+                <p id="modalDateTime" class="text-muted mb-0"></p>
+
+            </div>
+
+            <div class="modal-footer justify-content-center">
+
+                <a id="downloadQr"
+                   href="#"
+                   download
+                   class="btn btn-primary">
+
+                    <i class="bi bi-download"></i>
+                    ดาวน์โหลด
+                </a>
+
+                <button type="button"
+                        id="printQr"
+                        class="btn btn-outline-dark">
+
+                    <i class="bi bi-printer"></i>
+                    พิมพ์ QR Code
+                </button>
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    ปิด
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+    .qr-thumbnail {
+        width: 170px;
+        height: 170px;
+        object-fit: contain;
+        cursor: pointer;
+        padding: 8px;
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 12px;
+        transition: transform .2s;
+    }
+
+    .qr-thumbnail:hover {
+        transform: scale(1.04);
+    }
+
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+
+        #printArea,
+        #printArea * {
+            visibility: visible;
+        }
+    }
+</style>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const qrModal = document.getElementById('qrModal');
+
+    qrModal.addEventListener('show.bs.modal', function (event) {
+
+        const trigger = event.relatedTarget;
+
+        const qrUrl = trigger.getAttribute('data-qr');
+        const subject = trigger.getAttribute('data-subject');
+        const date = trigger.getAttribute('data-date');
+        const time = trigger.getAttribute('data-time');
+
+        document.getElementById('modalQrImage').src = qrUrl;
+        document.getElementById('modalSubject').textContent = subject;
+        document.getElementById('modalDateTime').textContent =
+            date + ' | ' + time;
+
+        document.getElementById('qrInfo').textContent =
+            date + ' | ' + time;
+
+        document.getElementById('downloadQr').href = qrUrl;
+    });
+
+    document.getElementById('printQr').addEventListener('click', function () {
+
+        const qrUrl = document.getElementById('modalQrImage').src;
+        const subject = document.getElementById('modalSubject').textContent;
+        const dateTime = document.getElementById('modalDateTime').textContent;
+
+        const printWindow = window.open('', '_blank');
+
+        if (!printWindow) {
+            alert('กรุณาอนุญาต Pop-up เพื่อพิมพ์ QR Code');
+            return;
+        }
+
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>QR Attendance</title>
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        text-align: center;
+                        padding: 30px;
+                    }
+                    img {
+                        width: 380px;
+                        max-width: 90%;
+                    }
+                    h2 { margin-bottom: 10px; }
+                    p { color: #555; }
+                    @media print {
+                        @page { margin: 15mm; }
+                    }
+                </style>
+            </head>
+            <body>
+                <h2>${escapeHtml(subject)}</h2>
+                <p>${escapeHtml(dateTime)}</p>
+                <img src="${escapeHtml(qrUrl)}"
+                     onload="window.print()">
+            </body>
+            </html>
+        `);
+
+        printWindow.document.close();
+    });
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (char) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            }[char];
+        });
+    }
+
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const liveUrl = "{% url 'teacher_qr_live_data' %}";
+    let isLoading = false;
+
+    async function updateAttendanceCounters() {
+
+        if (isLoading) return;
+
+        isLoading = true;
+
+        try {
+
+            // ส่ง Filter ปัจจุบันไปยัง API
+            const queryString = window.location.search;
+
+            const response = await fetch(
+                liveUrl + queryString,
+                {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error('ไม่สามารถโหลด Attendance ได้');
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error('ข้อมูลไม่ถูกต้อง');
+            }
+
+            // อัปเดต Counter ทุก Session ที่แสดงอยู่
+            document.querySelectorAll(
+                '.attendance-counter'
+            ).forEach(function (card) {
+
+                const sessionId = card.dataset.sessionId;
+                const counter = data.counters[sessionId];
+
+                if (!counter) return;
+
+                const checked = counter.checked;
+                const remaining = counter.remaining;
+                const total = counter.total;
+                const rate = counter.rate;
+
+                card.querySelector('.checked-count').textContent =
+                    checked;
+
+                card.querySelector('.remaining-count').textContent =
+                    remaining;
+
+                card.querySelector('.total-count').textContent =
+                    total;
+
+                card.querySelector('.attendance-rate').textContent =
+                    rate + '% Attendance';
+
+                const progress = card.querySelector(
+                    '.attendance-progress'
+                );
+
+                progress.style.width = rate + '%';
+                progress.setAttribute('aria-valuenow', rate);
+
+                const indicator = card.querySelector(
+                    '.live-indicator'
+                );
+
+                indicator.textContent = 'LIVE';
+                indicator.className = 'badge bg-success live-indicator';
+
+            });
+
+            const now = new Date();
+
+            document.getElementById('lastUpdated').textContent =
+                ' | ล่าสุด ' + now.toLocaleTimeString('th-TH');
+
+        } catch (error) {
+
+            console.error('Attendance Live Error:', error);
+
+            document.querySelectorAll(
+                '.live-indicator'
+            ).forEach(function (indicator) {
+
+                indicator.textContent = 'OFFLINE';
+                indicator.className =
+                    'badge bg-danger live-indicator';
+
+            });
+
+        } finally {
+            isLoading = false;
+        }
+    }
+
+    // โหลดข้อมูลทันทีเมื่อเปิดหน้า
+    updateAttendanceCounters();
+
+    // Refresh ทุก 10 วินาที
+    setInterval(updateAttendanceCounters, 10000);
+
+});
+</script>
+
+{% endblock %}

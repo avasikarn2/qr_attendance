@@ -1,0 +1,310 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Staff QR Management{% endblock %}
+
+{% block content %}
+<style>
+.page-header {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid py-4">
+
+<!-- HEADER -->
+	<div class="page-header mb-4">
+		<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+			<div>
+				<h2 class="fw-bold text-success">
+					<i class="bi bi-qr-code"></i>
+					Staff QR Management
+				</h2>
+
+				<p class="text-muted mb-0">
+					Manage Class Sessions and QR Attendance
+				</p>
+			</div>
+
+			<a href="{% url 'staff_generate_sessions' %}"
+			    class="btn btn-light">
+				<i class="bi bi-calendar-plus"></i>
+				Back To Auto Generate QR
+			</a>
+			<a href="{% url 'staff_dashboard' %}"
+			    class="btn btn-light">
+				<i class="bi bi-arrow-left"></i>
+				Back To Satff Dashboard
+			</a>
+		</div>
+	</div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted">Total Sessions</div>
+                    <h2 class="fw-bold text-success">
+                        {{ total_sessions }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted">
+                        Attendance Records
+                    </div>
+                    <h2 class="fw-bold text-primary">
+                        {{ total_checked }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Filters -->
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-success text-white">
+            <strong>Filter Class Sessions</strong>
+        </div>
+
+        <div class="card-body">
+
+            <form method="GET" class="row g-3">
+
+                <div class="col-md-4">
+                    <label class="form-label">Subject</label>
+
+                    <select name="subject" class="form-select">
+                        <option value="">All Subjects</option>
+
+                        {% for subject in subjects %}
+                            <option value="{{ subject.id }}"
+                                {% if selected_subject == subject.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}>
+                                {{ subject.code }} - {{ subject.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Semester</label>
+
+                    <select name="semester" class="form-select">
+                        <option value="">All Semesters</option>
+
+                        {% for item in semesters %}
+                            <option value="{{ item }}"
+                                {% if selected_semester == item %}
+                                    selected
+                                {% endif %}>
+                                {{ item }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Academic Year</label>
+
+                    <select name="year" class="form-select">
+                        <option value="">All Years</option>
+
+                        {% for item in years %}
+                            <option value="{{ item }}"
+                                {% if selected_year == item|stringformat:"s" %}
+                                    selected
+                                {% endif %}>
+                                {{ item }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit"
+                            class="btn btn-success w-100">
+                        <i class="bi bi-search"></i>
+                        Search
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Sessions Table -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-dark text-white">
+            <strong>
+                <i class="bi bi-list-ul"></i>
+                Class Sessions
+            </strong>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Subject</th>
+                            <th>Date / Time</th>
+                            <th>Classroom</th>
+                            <th>Semester / Year</th>
+                            <th>Attendance</th>
+                            <th>QR Code</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for session in sessions %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                <strong>
+                                    {{ session.subject.name }}
+                                </strong>
+                                <br>
+                                <small class="text-muted">
+                                    {{ session.subject.code }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {{ session.date|date:"d/m/Y" }}
+                                <br>
+                                <small>
+                                    {{ session.start_time|time:"H:i" }}
+                                    -
+                                    {{ session.end_time|time:"H:i" }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {% if session.classroom %}
+                                    {{ session.classroom.building.name }}
+                                    <br>
+                                    Room {{ session.classroom.room_number }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ session.semester|default:"-" }}
+                                /
+                                {{ session.year|default:"-" }}
+                            </td>
+
+                            <td>
+                                <span class="badge bg-success">
+                                    {{ session.checked_count }}
+                                </span>
+                                <small class="text-muted">
+                                    Checked In
+                                </small>
+                            </td>
+
+                            <td>
+                                {% if session.qr_code %}
+                                    <a href="{{ session.qr_code.url }}"
+                                       target="_blank"
+                                       class="btn btn-sm btn-outline-success">
+                                        <i class="bi bi-qr-code"></i>
+                                        View QR
+                                    </a>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        No QR
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+
+                                    <a href="{% url 'staff_session_edit' session.id %}"
+                                       class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{% url 'staff_session_delete' session.id %}"
+                                          onsubmit="return confirm('Delete this Session?');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="8"
+                                class="text-center text-muted py-4">
+                                No Class Sessions Found
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

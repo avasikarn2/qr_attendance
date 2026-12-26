@@ -1,0 +1,135 @@
+
+{% extends "base.html" %}
+
+{% block title %}Generate QR Sessions{% endblock %}
+
+{% block content %}
+<style>
+.page-header {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>	
+<div class="container-fluid py-4">
+	<!-- Page Header -->
+	<div class="page-header mb-4">
+  		<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+			<div>
+				<h2 class="fw-bold mb-1">
+					<i class="bi bi-calendar-week text-success"></i>
+					QR Generate Management
+				</h2>
+				<p class="text-muted mb-0">ระบบจัดการ QR</p>
+			</div>
+			<a href="{% url 'staff_dashboard' %}" class="btn btn-light">
+				<i class="bi bi-arrow-left me-1"></i> Back To Sfaff Dashboard
+			</a>
+		</div>
+	</div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-success text-white py-3">
+                    <h2 class="mb-0">
+                        <i class="bi bi-qr-code"></i>
+                        Generate Class Sessions
+                    </h2>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <p class="text-muted">
+                        สร้าง ClassSession และ QR Code
+                        อัตโนมัติจากตาราง Schedule
+                    </p>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                                {{ message }}
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="alert">
+                                </button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                Generate sessions ล่วงหน้า
+                            </label>
+
+                            <select name="weeks" class="form-select">
+                                <option value="4" {% if weeks == 4 %}selected{% endif %}>
+                                    4 สัปดาห์
+                                </option>
+
+                                <option value="8" {% if weeks == 8 %}selected{% endif %}>
+                                    8 สัปดาห์
+                                </option>
+
+                                <option value="12" {% if weeks == 12 %}selected{% endif %}>
+                                    12 สัปดาห์
+                                </option>
+
+                                <option value="16" {% if weeks == 16 %}selected{% endif %}>
+                                    16 สัปดาห์
+                                </option>
+
+                                <option value="24" {% if weeks == 24 %}selected{% endif %}>
+                                    24 สัปดาห์
+                                </option>
+
+                                <option value="52" {% if weeks == 52 %}selected{% endif %}>
+                                    52 สัปดาห์
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            ระบบจะตรวจสอบ Session เดิมก่อนสร้าง
+                            เพื่อป้องกันการสร้างข้อมูลซ้ำ
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-success w-100 py-2"
+                                onclick="return confirm('ยืนยันการสร้าง ClassSession และ QR Code?')">
+
+                            <i class="bi bi-qr-code-scan"></i>
+                            Generate Sessions
+
+                        </button>
+
+                    </form>
+
+                    {% if output %}
+                        <hr class="my-4">
+
+                        <h5 class="mb-3">
+                            <i class="bi bi-terminal"></i>
+                            ผลการดำเนินการ
+                        </h5>
+
+                        <pre class="bg-dark text-light p-3 rounded"
+                             style="white-space: pre-wrap;">{{ output }}</pre>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

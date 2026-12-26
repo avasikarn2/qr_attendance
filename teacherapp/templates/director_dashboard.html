@@ -1,0 +1,1161 @@
+
+{% extends "base.html" %}
+
+{% block title %}Director Executive Dashboard{% endblock %}
+
+{% block content %}
+<style>
+.page-header {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid py-4">
+	<!-- Page Header -->
+	<div class="page-header mb-4">
+		<div class="d-flex justify-content-between align-items-center mb-4">
+			<div>
+				<h3 class="fw-bold mb-1">
+					<i class="bi bi-book-half text-success"></i>
+					Director Executive Dasboard
+				</h3>
+			</div>
+			<span class="text-muted small">
+				<i class="bi bi-shield-lock me-1"></i>
+				Director Portal
+			</span>
+			<a href="{% url 'main' %}"
+			     class="btn btn-light">
+				<i class="bi bi-arrow-left"></i> Back To Main Page
+			</a>
+		</div>
+	</div>
+
+    <!-- HEADER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+
+        <div>
+            <p class="text-muted mb-0">
+                School Attendance & Academic Overview
+            </p>
+        </div>
+
+        <div class="text-end">
+            <span class="badge bg-success p-2">
+                <i class="bi bi-shield-check"></i>
+                DIRECTOR ACCESS
+            </span>
+
+            <div class="small text-muted mt-2">
+                {{ today|date:"l, d F Y" }}
+            </div>
+        </div>
+
+    </div>
+	<div class="d-flex flex-wrap gap-2">
+		<a href="{% url 'director_export_excel' %}?{{ request.GET.urlencode }}"
+			class="btn btn-success">
+
+			<i class="bi bi-file-earmark-excel"></i>
+			Export Excel
+		</a>
+		<a href="{% url 'director_export_pdf' %}?{{ request.GET.urlencode }}"
+			class="btn btn-danger"
+			target="_blank">
+			<i class="bi bi-file-earmark-pdf"></i>
+			Export PDF
+		</a>
+	</div>
+    <!-- FILTER -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <strong>
+                <i class="bi bi-funnel text-success"></i>
+                Dashboard Filters
+            </strong>
+        </div>
+
+        <div class="card-body">
+
+            <form method="GET">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            ภาคเรียน
+                        </label>
+
+                        <select name="semester" class="form-select">
+                            <option value="">ทุกภาคเรียน</option>
+
+                            {% for sem in semesters %}
+                            <option value="{{ sem }}"
+                                {% if selected_semester == sem %}selected{% endif %}>
+                                {{ sem }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            ปีการศึกษา
+                        </label>
+
+                        <select name="year" class="form-select">
+                            <option value="">ทุกปีการศึกษา</option>
+
+                            {% for y in years %}
+                            <option value="{{ y }}"
+                                {% if selected_year == y|stringformat:"s" %}selected{% endif %}>
+                                {{ y }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">
+                            วันที่เริ่มต้น
+                        </label>
+
+                        <input type="date"
+                               name="start_date"
+                               class="form-control"
+                               value="{{ selected_start_date }}">
+                    </div>
+
+
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">
+                            วันที่สิ้นสุด
+                        </label>
+
+                        <input type="date"
+                               name="end_date"
+                               class="form-control"
+                               value="{{ selected_end_date }}">
+                    </div>
+
+
+                    <div class="col-md-2 d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-success flex-grow-1">
+                            <i class="bi bi-search"></i>
+                            ค้นหา
+                        </button>
+
+                        <a href="{% url 'director_dashboard' %}"
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+            {% for error in filter_errors %}
+                <div class="alert alert-warning mt-3 mb-0">
+                    {{ error }}
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+
+    <!-- GENERAL SUMMARY -->
+    <h5 class="fw-bold mb-3">
+        <i class="bi bi-building text-success"></i>
+        School Overview
+    </h5>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">
+                        <i class="bi bi-mortarboard"></i>
+                        นักเรียนทั้งหมด
+                    </div>
+                    <h2 class="fw-bold text-success mt-2 mb-0">
+                        {{ total_students }}
+                    </h2>
+                    <small class="text-muted">Students</small>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">
+                        <i class="bi bi-people"></i>
+                        ครูทั้งหมด
+                    </div>
+                    <h2 class="fw-bold text-primary mt-2 mb-0">
+                        {{ total_teachers }}
+                    </h2>
+                    <small class="text-muted">Teachers</small>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">
+                        <i class="bi bi-book"></i>
+                        รายวิชาทั้งหมด
+                    </div>
+                    <h2 class="fw-bold text-warning mt-2 mb-0">
+                        {{ total_subjects }}
+                    </h2>
+                    <small class="text-muted">Subjects</small>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">
+                        <i class="bi bi-calendar-check"></i>
+                        คาบเรียนตามตัวกรอง
+                    </div>
+                    <h2 class="fw-bold text-info mt-2 mb-0">
+                        {{ total_sessions }}
+                    </h2>
+                    <small class="text-muted">Class Sessions</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ATTENDANCE SUMMARY -->
+    <h5 class="fw-bold mb-3">
+        <i class="bi bi-bar-chart-line text-success"></i>
+        Student Attendance Overview
+    </h5>
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-6 col-lg-3">
+                    <div class="p-3 rounded bg-light">
+                        <div class="small text-muted">
+                            สิทธิ์เข้าเรียนทั้งหมด
+                        </div>
+                        <h3 class="fw-bold mb-0">
+                            {{ expected_total }}
+                        </h3>
+                    </div>
+                </div>
+
+
+                <div class="col-6 col-lg-3">
+                    <div class="p-3 rounded bg-light">
+                        <div class="small text-muted">
+                            เข้าเรียนแล้ว
+                        </div>
+                        <h3 class="fw-bold text-success mb-0">
+                            {{ checked_total }}
+                        </h3>
+                    </div>
+                </div>
+
+
+                <div class="col-6 col-lg-3">
+                    <div class="p-3 rounded bg-light">
+                        <div class="small text-muted">
+                            มาสาย
+                        </div>
+                        <h3 class="fw-bold text-warning mb-0">
+                            {{ late_total }}
+                        </h3>
+                    </div>
+                </div>
+
+
+                <div class="col-6 col-lg-3">
+                    <div class="p-3 rounded bg-light">
+                        <div class="small text-muted">
+                            ขาดเรียน
+                        </div>
+                        <h3 class="fw-bold text-danger mb-0">
+                            {{ absent_total }}
+                        </h3>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="d-flex justify-content-between mb-2">
+                <strong>Attendance Rate</strong>
+
+                <strong class="text-success">
+                    {{ attendance_rate }}%
+                </strong>
+            </div>
+
+            <div class="progress mb-4" style="height: 14px;">
+                <div class="progress-bar bg-success"
+                     style="width: {{ attendance_rate }}%">
+                </div>
+            </div>
+
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <div class="d-flex justify-content-between">
+                        <span>เข้าเรียนตรงเวลา</span>
+                        <strong>{{ on_time_total }}</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="d-flex justify-content-between">
+                        <span>มาสาย</span>
+                        <strong class="text-warning">
+                            {{ late_total }}
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="d-flex justify-content-between">
+                        <span>ขาดเรียน</span>
+                        <strong class="text-danger">
+                            {{ absent_total }}
+                        </strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="text-muted small mt-3">
+                Late Rate: {{ late_rate }}%
+                &nbsp; | &nbsp;
+                Absence Rate: {{ absent_rate }}%
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- TODAY -->
+    <h5 class="fw-bold mb-3">
+        <i class="bi bi-calendar-day text-success"></i>
+        Today's Attendance
+    </h5>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-muted">คาบเรียนวันนี้</small>
+                    <h3 class="fw-bold mb-0">
+                        {{ today_stats.sessions }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-muted">มีการเช็กชื่อแล้ว</small>
+                    <h3 class="fw-bold text-success mb-0">
+                        {{ today_stats.checked_sessions }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-muted">ยังไม่มีการเช็กชื่อ</small>
+                    <h3 class="fw-bold text-warning mb-0">
+                        {{ today_stats.pending_sessions }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-md-3 col-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <small class="text-muted">นักเรียนเช็กชื่อแล้ว</small>
+                    <h3 class="fw-bold text-primary mb-0">
+                        {{ today_stats.checked }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+	<!-- EXECUTIVE ANALYTICS -->
+	<div class="card shadow-sm border-0 mb-4">
+
+		<div class="card-header bg-white py-3">
+			<h5 class="mb-1">
+				<i class="bi bi-graph-up-arrow text-primary"></i>
+				Executive Analytics
+			</h5>
+			<small class="text-muted">
+				Monthly Attendance Performance
+			</small>
+		</div>
+
+		<div class="card-body">
+
+			{% if monthly_report %}
+
+			<div class="row g-4">
+
+				<!-- Monthly Attendance -->
+				<div class="col-lg-8">
+
+					<h6 class="fw-bold mb-3">
+						Monthly Attendance Overview
+					</h6>
+
+					<div style="height:320px;">
+						<canvas id="monthlyAttendanceChart"></canvas>
+					</div>
+
+				</div>
+
+				<!-- Attendance Rate -->
+				<div class="col-lg-4">
+
+					<h6 class="fw-bold mb-3">
+						Monthly Attendance Rate
+					</h6>
+
+					<div style="height:320px;">
+						<canvas id="monthlyRateChart"></canvas>
+					</div>
+
+				</div>
+
+			</div>
+
+			{% else %}
+
+			<div class="text-center text-muted py-5">
+				<i class="bi bi-bar-chart-line fs-1"></i>
+				<p class="mt-2 mb-0">
+					ไม่มีข้อมูลสำหรับสร้างกราฟในช่วงเวลาที่เลือก
+				</p>
+			</div>
+
+			{% endif %}
+
+		</div>
+	</div>
+
+	{{ monthly_report|json_script:"monthly-analytics-data" }}
+	<!-- ATTENDANCE RANKING -->
+	<div class="row g-4 mb-4">
+
+		<!-- TOP 5 -->
+		<div class="col-lg-6">
+
+			<div class="card shadow-sm border-0 h-100">
+
+				<div class="card-header bg-white py-3">
+					<h5 class="mb-1 text-success">
+						<i class="bi bi-trophy-fill"></i>
+						Top 5 Subjects
+					</h5>
+					<small class="text-muted">
+						Highest Attendance Rate
+					</small>
+				</div>
+
+				<div class="card-body">
+
+					{% if top_subjects %}
+
+					{% for item in top_subjects %}
+
+					<div class="mb-4">
+
+						<div class="d-flex justify-content-between mb-2">
+
+							<div>
+								<strong>{{ forloop.counter }}.
+									{{ item.code }} - {{ item.name }}
+								</strong>
+								<div class="small text-muted">
+									Teacher: {{ item.teacher }}
+								</div>
+							</div>
+
+							<strong class="text-success">
+								{{ item.rate }}%
+							</strong>
+
+						</div>
+
+						<div class="progress" style="height:10px;">
+							<div class="progress-bar bg-success"
+								 role="progressbar"
+								 style="width: {{ item.rate }}%;"
+								 aria-valuenow="{{ item.rate }}"
+								 aria-valuemin="0"
+								 aria-valuemax="100">
+							</div>
+						</div>
+
+						<div class="d-flex justify-content-between mt-1">
+							<small class="text-muted">
+								Checked: {{ item.checked }}
+								/ {{ item.expected }}
+							</small>
+
+							<small class="text-muted">
+								{{ item.sessions }} Sessions
+							</small>
+						</div>
+
+					</div>
+
+					{% endfor %}
+
+					{% else %}
+
+					<p class="text-muted text-center py-4">
+						No ranking data available.
+					</p>
+
+					{% endif %}
+
+				</div>
+			</div>
+		</div>
+
+
+		<!-- BOTTOM 5 -->
+		<div class="col-lg-6">
+
+			<div class="card shadow-sm border-0 h-100">
+
+				<div class="card-header bg-white py-3">
+					<h5 class="mb-1 text-danger">
+						<i class="bi bi-graph-down-arrow"></i>
+						Bottom 5 Subjects
+					</h5>
+					<small class="text-muted">
+						Lowest Attendance Rate
+					</small>
+				</div>
+
+				<div class="card-body">
+
+					{% if bottom_subjects %}
+
+					{% for item in bottom_subjects %}
+
+					<div class="mb-4">
+
+						<div class="d-flex justify-content-between mb-2">
+
+							<div>
+								<strong>{{ forloop.counter }}.
+									{{ item.code }} - {{ item.name }}
+								</strong>
+								<div class="small text-muted">
+									Teacher: {{ item.teacher }}
+								</div>
+							</div>
+
+							<strong class="text-danger">
+								{{ item.rate }}%
+							</strong>
+
+						</div>
+
+						<div class="progress" style="height:10px;">
+							<div class="progress-bar bg-danger"
+								 role="progressbar"
+								 style="width: {{ item.rate }}%;"
+								 aria-valuenow="{{ item.rate }}"
+								 aria-valuemin="0"
+								 aria-valuemax="100">
+							</div>
+						</div>
+
+						<div class="d-flex justify-content-between mt-1">
+							<small class="text-muted">
+								Checked: {{ item.checked }}
+								/ {{ item.expected }}
+							</small>
+
+							<small class="text-muted">
+								{{ item.sessions }} Sessions
+							</small>
+						</div>
+
+					</div>
+
+					{% endfor %}
+
+					{% else %}
+
+					<p class="text-muted text-center py-4">
+						No ranking data available.
+					</p>
+
+					{% endif %}
+
+				</div>
+			</div>
+		</div>
+
+	</div>
+	<!-- TEACHER PERFORMANCE ANALYTICS -->
+	<div class="card shadow-sm border-0 mb-4">
+
+		<div class="card-header bg-white py-3">
+			<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+				<div>
+					<h5 class="mb-1">
+						<i class="bi bi-person-workspace text-primary"></i>
+						Teacher Performance Analytics
+					</h5>
+
+					<small class="text-muted">
+						Teaching Workload & Attendance Operations
+					</small>
+				</div>
+
+				<span class="badge bg-primary">
+					{{ teacher_performance|length }} Teachers
+				</span>
+
+			</div>
+		</div>
+
+		<div class="card-body">
+
+			{% if teacher_performance %}
+
+			<div class="table-responsive">
+
+				<table class="table table-hover align-middle">
+
+					<thead class="table-light">
+						<tr>
+							<th style="min-width:180px;">Teacher</th>
+							<th class="text-center">Sessions</th>
+							<th class="text-center">Subjects</th>
+							<th class="text-center">Expected</th>
+							<th class="text-center">Checked</th>
+							<th class="text-center">Absent</th>
+							<th style="min-width:150px;">Attendance Rate</th>
+							<th class="text-center">Check-in Activity</th>
+						</tr>
+					</thead>
+
+					<tbody>
+
+						{% for item in teacher_performance %}
+
+						<tr>
+
+							<td>
+								<div class="fw-semibold">
+									{{ item.name }}
+								</div>
+
+								{% if item.username %}
+								<small class="text-muted">
+									@{{ item.username }}
+								</small>
+								{% endif %}
+							</td>
+
+							<td class="text-center">
+								<span class="badge bg-secondary">
+									{{ item.sessions }}
+								</span>
+							</td>
+
+							<td class="text-center">
+								{{ item.subjects }}
+							</td>
+
+							<td class="text-center">
+								{{ item.expected }}
+							</td>
+
+							<td class="text-center text-success fw-semibold">
+								{{ item.checked }}
+							</td>
+
+							<td class="text-center text-danger">
+								{{ item.absent }}
+							</td>
+
+							<td>
+
+								<div class="d-flex justify-content-between mb-1">
+									<small class="fw-semibold">
+										{{ item.attendance_rate }}%
+									</small>
+								</div>
+
+								<div class="progress" style="height:8px;">
+
+									<div class="progress-bar
+										{% if item.attendance_rate >= 80 %}
+											bg-success
+										{% elif item.attendance_rate >= 60 %}
+											bg-warning
+										{% else %}
+											bg-danger
+										{% endif %}"
+										style="width: {{ item.attendance_rate }}%;">
+									</div>
+
+								</div>
+
+							</td>
+
+							<td class="text-center">
+
+								<div class="fw-semibold">
+									{{ item.sessions_with_checkin }}
+									/ {{ item.sessions }}
+								</div>
+
+								<small class="text-success">
+									{{ item.checkin_session_rate }}%
+								</small>
+
+								<div>
+									<small class="text-muted">
+										Pending:
+										{{ item.sessions_without_checkin }}
+									</small>
+								</div>
+
+							</td>
+
+						</tr>
+
+						{% endfor %}
+
+					</tbody>
+
+				</table>
+
+			</div>
+
+			{% else %}
+
+			<div class="text-center text-muted py-5">
+
+				<i class="bi bi-person-x fs-1"></i>
+
+				<p class="mt-2 mb-0">
+					No teacher performance data available.
+				</p>
+
+			</div>
+
+			{% endif %}
+
+		</div>
+
+		<div class="card-footer bg-white">
+			<small class="text-muted">
+				<i class="bi bi-info-circle"></i>
+				Attendance Rate measures student attendance in the
+				teacher's assigned sessions. Check-in Activity measures
+				the percentage of sessions with at least one attendance record.
+			</small>
+		</div>
+
+	</div>
+    <!-- SUBJECT REPORT -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <strong>
+                <i class="bi bi-book-half text-success"></i>
+                Attendance by Subject
+            </strong>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>รหัสวิชา</th>
+                        <th>รายวิชา</th>
+                        <th class="text-center">คาบเรียน</th>
+                        <th class="text-center">สิทธิ์เข้าเรียน</th>
+                        <th class="text-center">เข้าเรียน</th>
+                        <th class="text-center">ขาดเรียน</th>
+                        <th style="min-width:160px">Attendance Rate</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in subject_report %}
+
+                    <tr>
+
+                        <td>{{ item.code }}</td>
+
+                        <td class="fw-semibold">
+                            {{ item.name }}
+                        </td>
+
+                        <td class="text-center">
+                            {{ item.sessions }}
+                        </td>
+
+                        <td class="text-center">
+                            {{ item.expected }}
+                        </td>
+
+                        <td class="text-center text-success fw-bold">
+                            {{ item.checked }}
+                        </td>
+
+                        <td class="text-center text-danger">
+                            {{ item.absent }}
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span>{{ item.rate }}%</span>
+                            </div>
+
+                            <div class="progress" style="height:8px">
+                                <div class="progress-bar
+                                    {% if item.rate >= 80 %}bg-success
+                                    {% elif item.rate >= 60 %}bg-warning
+                                    {% else %}bg-danger{% endif %}"
+                                    style="width:{{ item.rate }}%">
+                                </div>
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            ไม่มีข้อมูลรายวิชาในช่วงเวลาที่เลือก
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+
+    <!-- TEACHER REPORT -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <strong>
+                <i class="bi bi-person-workspace text-success"></i>
+                Teacher Workload & Attendance Operation
+            </strong>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>ครูผู้สอน</th>
+                        <th class="text-center">รายวิชา</th>
+                        <th class="text-center">คาบเรียน</th>
+                        <th class="text-center">มีการเช็กชื่อ</th>
+                        <th class="text-center">ยังไม่มีข้อมูลเช็กชื่อ</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for teacher in teacher_report %}
+
+                    <tr>
+
+                        <td class="fw-semibold">
+                            {{ teacher.name }}
+                        </td>
+
+                        <td class="text-center">
+                            {{ teacher.subject_count }}
+                        </td>
+
+                        <td class="text-center">
+                            {{ teacher.sessions }}
+                        </td>
+
+                        <td class="text-center text-success">
+                            {{ teacher.sessions_checked }}
+                        </td>
+
+                        <td class="text-center text-warning">
+                            {{ teacher.sessions_pending }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            ไม่มีข้อมูลครูผู้สอนในช่วงเวลาที่เลือก
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+	<form method="post" action="{% url 'logout' %}">
+		{% csrf_token %}
+		<button type="submit" class="btn btn-outline-secondary">Log Out</button>
+	</form>
+
+
+    <div class="text-muted small text-end">
+        Director Executive Dashboard
+    </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const dataElement = document.getElementById(
+        'monthly-analytics-data'
+    );
+
+    if (!dataElement) return;
+
+    const monthlyData = JSON.parse(dataElement.textContent);
+
+    if (!monthlyData.length) return;
+
+    const labels = monthlyData.map(item => item.label);
+
+    // ==================================
+    // 1. Monthly Attendance Chart
+    // ==================================
+
+    const attendanceCanvas = document.getElementById(
+        'monthlyAttendanceChart'
+    );
+
+    if (attendanceCanvas) {
+
+        new Chart(attendanceCanvas, {
+
+            type: 'bar',
+
+            data: {
+                labels: labels,
+
+                datasets: [
+
+                    {
+                        label: 'Expected Students',
+                        data: monthlyData.map(item => item.expected),
+                        backgroundColor: '#9ec5fe',
+                        borderRadius: 5
+                    },
+
+                    {
+                        label: 'Checked In',
+                        data: monthlyData.map(item => item.checked),
+                        backgroundColor: '#35b276',
+                        borderRadius: 5
+                    },
+
+                    {
+                        label: 'Absent',
+                        data: monthlyData.map(item => item.absent),
+                        backgroundColor: '#f0ad4e',
+                        borderRadius: 5
+                    }
+
+                ]
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    },
+
+                    tooltip: {
+                        enabled: true
+                    }
+                },
+
+                scales: {
+
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        },
+                        title: {
+                            display: true,
+                            text: 'Number of Students'
+                        }
+                    },
+
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Month'
+                        }
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // ==================================
+    // 2. Monthly Attendance Rate
+    // ==================================
+
+    const rateCanvas = document.getElementById(
+        'monthlyRateChart'
+    );
+
+    if (rateCanvas) {
+
+        new Chart(rateCanvas, {
+
+            type: 'line',
+
+            data: {
+
+                labels: labels,
+
+                datasets: [{
+
+                    label: 'Attendance Rate (%)',
+
+                    data: monthlyData.map(item => item.rate),
+
+                    borderColor: '#35b276',
+                    backgroundColor: 'rgba(53,178,118,0.15)',
+
+                    fill: true,
+                    tension: 0.35,
+
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                },
+
+                scales: {
+
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+});
+</script>
+
+{% endblock %}

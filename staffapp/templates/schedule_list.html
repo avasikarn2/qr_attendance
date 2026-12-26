@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Schedule Management{% endblock %}
+
+{% block content %}
+<style>
+.page-header {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid py-4">
+	<!-- Page Header -->
+	<div class="page-header mb-4">
+  		<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+			<div>
+				<h2 class="fw-bold mb-1">
+					<i class="bi bi-calendar-week text-success"></i>
+					Schedule Management
+				</h2>
+				<p class="text-muted mb-0">ระบบจัดการตารางเรียน</p>
+			</div>
+			<a href="{% url 'staff_dashboard' %}" class="btn btn-light">
+				<i class="bi bi-arrow-left me-1"></i> Back To Sfaff Dashboard
+			</a>
+		
+		</div>
+	</div>
+	<div>
+		<a href="{% url 'schedule_add' %}" class="btn btn-success">
+			<i class="bi bi-plus-circle"></i> เพิ่มตารางเรียน
+		</a>
+	</div>
+    <!-- Summary -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">ตารางเรียนทั้งหมด</div>
+                    <h3 class="fw-bold text-success mb-0">
+                        {{ total_schedules }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">ผลการค้นหา</div>
+                    <h3 class="fw-bold mb-0">{{ filtered_count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-2">
+
+                <div class="col-lg-3 col-md-6">
+                    <input type="text"
+                           name="q"
+                           class="form-control"
+                           placeholder="ค้นหารายวิชา อาจารย์ หรือห้องเรียน"
+                           value="{{ search }}">
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <select name="weekday" class="form-select">
+                        <option value="">ทุกวัน</option>
+                        {% for value, label in weekday_choices %}
+                            <option value="{{ value }}"
+                                {% if selected_weekday == value|stringformat:"s" %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-4">
+                    <select name="teacher" class="form-select">
+                        <option value="">อาจารย์ทุกคน</option>
+                        {% for teacher in teachers %}
+                            <option value="{{ teacher.id }}"
+                                {% if selected_teacher == teacher.id|stringformat:"s" %}selected{% endif %}>
+                                {{ teacher.user.get_full_name|default:teacher.user.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+               <div class="col-lg-2 col-md-4">
+					<select name="semester" id="semester" class="form-select">
+						<option value="">ทุกภาคเรียน</option>
+
+						{% for value, label in semester_options %}
+							<option value="{{ value }}"
+								{% if selected_semester == value %}selected{% endif %}>
+								{{ label|title }}
+							</option>
+						{% endfor %}
+					</select>
+				</div>
+                <div class="col-lg-2 col-md-4">
+					<select name="year" id="year" class="form-select">
+						<option value="">ทุกปีการศีกษา</option>
+
+						{% for item in year_options %}
+							<option value="{{ item }}"
+								{% if selected_year == item|stringformat:"s" %}selected{% endif %}>
+								{{ item }}
+							</option>
+						{% endfor %}
+					</select>
+				</div>
+
+                <div class="col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">
+                        <i class="bi bi-search"></i> ค้นหา
+                    </button>
+                    <a href="{% url 'schedule_list' %}"
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Schedule Table -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">
+                <i class="bi bi-calendar3"></i> รายการตารางเรียน
+            </h5>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>วัน</th>
+                        <th>รหัสวิชา</th>
+                        <th>รายวิชา</th>
+                        <th>อาจารย์</th>
+                        <th>ห้องเรียน</th>
+                        <th>เวลาเรียน</th>
+                        <th>ภาคเรียน</th>
+                        <th>ปีการศึกษา</th>
+                        <th class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in schedules %}
+                    <tr>
+                        <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+
+                        <td>
+                            <span class="badge bg-primary">
+                                {{ item.get_weekday_display }}
+                            </span>
+                        </td>
+
+                        <td class="fw-semibold">
+                            {{ item.subject.code }}
+                        </td>
+
+                        <td>{{ item.subject.name }}</td>
+
+                        <td>
+                            {% if item.teacher %}
+                                {{ item.teacher.user.get_full_name|default:item.teacher.user.username }}
+                            {% else %}
+                                <span class="text-muted">ไม่ระบุ</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.classroom %}
+                                {{ item.classroom.building.name }}
+                                - {{ item.classroom.room_number }}
+                            {% else %}
+                                <span class="text-muted">ไม่ระบุ</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-nowrap">
+                            <i class="bi bi-clock text-success"></i>
+                            {{ item.start_time|time:"H:i" }}
+                            -
+                            {{ item.end_time|time:"H:i" }}
+                        </td>
+
+                        <td>{{ item.semester|default:"-" }}</td>
+
+                        <td>{{ item.year|default:"-" }}</td>
+
+                        <td>
+                            <div class="d-flex justify-content-center gap-1">
+
+                                <a href="{% url 'schedule_edit' item.pk %}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="แก้ไข">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'schedule_delete' item.pk %}"
+                                      onsubmit="return confirm('ยืนยันการลบตารางเรียน {{ item.subject.name }}?');">
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger"
+                                            title="ลบ">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center py-5 text-muted">
+                            <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+                            ไม่พบข้อมูลตารางเรียน
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="card-footer bg-white">
+            <nav>
+                <ul class="pagination justify-content-center mb-0">
+
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?q={{ search|urlencode }}&weekday={{ selected_weekday|urlencode }}&teacher={{ selected_teacher|urlencode }}&semester={{ selected_semester|urlencode }}&year={{ selected_year|urlencode }}&page={{ page_obj.previous_page_number }}">
+                            ก่อนหน้า
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?q={{ search|urlencode }}&weekday={{ selected_weekday|urlencode }}&teacher={{ selected_teacher|urlencode }}&semester={{ selected_semester|urlencode }}&year={{ selected_year|urlencode }}&page={{ page_obj.next_page_number }}">
+                            ถัดไป
+                        </a>
+                    </li>
+                    {% endif %}
+
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

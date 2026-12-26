@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+    /* พื้นหลังแบบ Gradient */
+    body {
+        background: linear-gradient(135deg, #4e73df, #1cc88a);
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+    }
+
+    /* ส่วนหัวของหน้า */
+    .page-header {
+        width: 100%;
+        text-align: center;
+        margin-top: 30px;
+        margin-bottom: 10px;
+        color: white;
+    }
+
+    .page-header img {
+        width: 90px;
+        height: auto;
+        margin-bottom: 10px;
+    }
+
+    .page-header h1 {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    /* กล่องฟอร์ม Staff Login */
+    .staff-container {
+        max-width: 420px;
+        width: 100%;
+        background: #ffffff;
+        padding: 30px 35px;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+        border: 1px solid #e5e5e5;
+        margin: 20px auto 40px auto;
+    }
+
+    .staff-container h2 {
+        text-align: center;
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    .form-label {
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: #444;
+    }
+
+    .form-control {
+        height: 42px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        transition: 0.2s;
+        font-size: 16px;
+    }
+
+    .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.15rem rgba(0,123,255,.25);
+    }
+
+    .btn-primary {
+        height: 45px;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: 600;
+        transition: 0.2s;
+        width: 100%;
+    }
+
+    .btn-primary:hover {
+        background: #0056b3;
+    }
+
+    /* Responsive */
+    @media (max-width: 576px) {
+        .staff-container {
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .staff-container h2 {
+            font-size: 22px;
+        }
+
+        .page-header h1 {
+            font-size: 22px;
+        }
+
+        .page-header img {
+            width: 70px;
+        }
+
+        .form-control {
+            height: 40px;
+            font-size: 15px;
+        }
+
+        .btn-primary {
+            height: 42px;
+            font-size: 17px;
+        }
+    }
+
+    @media (max-width: 400px) {
+        .staff-container h2 {
+            font-size: 20px;
+        }
+
+        .page-header h1 {
+            font-size: 20px;
+        }
+
+        .form-control {
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            font-size: 16px;
+        }
+    }
+</style>
+
+<!-- ส่วนหัวของหน้า -->
+<div class="page-header">
+    <img src="{% static 'images/company_logo.png' %}" alt="Company Logo">
+    <h1>มหาวิทยาลัยของคุณ</h1>
+</div>
+<!-- กล่อง Staff Login -->
+<div class="staff-container">
+    <h2>Staff Login</h2>
+
+    {% if messages %}
+    <div class="alert alert-primary" role="alert">
+        {% for message in messages %}
+            {{ message }}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input type="text" class="form-control" name="username" placeholder="Enter username" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" placeholder="Password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">เข้าสู่ระบบ Staff</button>
+    </form>
+	<h3> </h3>
+	<!-- ปุ่มกลับหน้าหลัก -->
+	<div class="d-flex justify-content-center mb-4 gap-2" style="width: 100%; max-width: 420px;">
+		<a href="{% url 'main' %}" class="btn btn-dark btn-sm">
+			<i class="bi bi-arrow-left-circle"></i> กลับไปหน้าหลัก
+		</a>
+	</div>
+</div>
+
+
+{% endblock %}

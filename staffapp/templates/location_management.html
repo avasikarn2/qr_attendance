@@ -1,0 +1,461 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}จัดการสถานที่ | GPS Attendance{% endblock %}
+
+{% block content %}
+
+<style>
+	.page-header {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+    .location-page {
+        --location-green: #198754;
+        --location-light: #eaf7f0;
+        background: #f5f7fa;
+        min-height: calc(100vh - 70px);
+    }
+
+    .location-page .page-title {
+        font-weight: 750;
+        letter-spacing: -.4px;
+    }
+
+    .location-page .location-card {
+        border: 0;
+        border-radius: 18px;
+        box-shadow: 0 5px 22px rgba(20, 40, 60, .06);
+        overflow: hidden;
+    }
+
+    .location-page .card-heading {
+        background: #fff;
+        border-bottom: 1px solid #edf0f2;
+        padding: 20px 22px;
+    }
+
+    .location-page .location-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px;
+        margin-bottom: 9px;
+        border: 1px solid #edf0f2;
+        border-radius: 13px;
+        background: #fff;
+        transition: .2s ease;
+    }
+
+    .location-page .location-item:hover {
+        background: #f4fbf7;
+        border-color: #a8dfc0;
+        transform: translateY(-1px);
+    }
+
+    .location-page .location-item.active {
+        background: #eaf7f0;
+        border-color: #198754;
+        box-shadow: 0 0 0 1px rgba(25,135,84,.08);
+    }
+
+    .location-page .location-icon {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: #eaf7f0;
+        color: #198754;
+        font-size: 20px;
+    }
+
+    .location-page .form-label {
+        font-weight: 650;
+        color: #344054;
+        margin-bottom: 8px;
+    }
+
+    .location-page .form-control {
+        min-height: 46px;
+        border-radius: 10px;
+        border-color: #dfe4ea;
+    }
+
+    .location-page .form-control:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 .2rem rgba(25,135,84,.12);
+    }
+
+    .location-page .input-group-text {
+        border-color: #dfe4ea;
+        background: #f8fafc;
+        color: #198754;
+        border-radius: 10px 0 0 10px;
+    }
+
+    .location-page .input-group .form-control {
+        border-radius: 0 10px 10px 0;
+    }
+
+    .location-page .btn {
+        min-height: 42px;
+        font-weight: 600;
+    }
+
+    .location-page .coordinate-box {
+        background: #f8fafc;
+        border: 1px solid #e9edf2;
+        border-radius: 13px;
+        padding: 15px;
+    }
+
+    .location-page .empty-state {
+        padding: 38px 15px;
+        text-align: center;
+        color: #98a2b3;
+    }
+
+    @media (max-width: 767.98px) {
+        .location-page {
+            padding-bottom: 20px;
+        }
+
+        .location-page .page-header {
+            align-items: flex-start !important;
+            gap: 12px;
+        }
+
+        .location-page .page-header .btn {
+            width: 100%;
+        }
+
+        .location-page .card-heading {
+            padding: 17px;
+        }
+
+        .location-page .card-body {
+            padding: 17px !important;
+        }
+
+        .location-page .action-buttons {
+            display: flex;
+            flex-direction: column-reverse;
+            width: 100%;
+        }
+
+        .location-page .action-buttons .btn,
+        .location-page .delete-form .btn {
+            width: 100%;
+        }
+
+        .location-page .coordinate-box {
+            padding: 12px;
+        }
+    }
+</style>
+
+<div class="location-page py-4">
+    <div class="container-fluid px-3 px-lg-4">
+		<div class="page-header mb-4">
+			<!-- Header -->
+			<div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+				<div>
+					<h3 class="fw-bold mb-2">
+						<i class="bi bi-diagram-3-fill me-2"></i>
+						GPS Location Management
+					</h3>
+
+					<p class="mb-0 opacity-75">
+						จัดการข้อมูลสถานที่และพิกัดสำหรับระบบ GPS Attendance
+					</p>
+				</div>
+				<div>
+					<a href="{% url 'staff_dashboard' %}"
+					   class="btn btn-light">
+
+						<i class="bi bi-arrow-left me-1"></i>
+						Back to Staff Dashboard
+
+					</a>
+				</div>
+
+			</div>
+		</div>
+        <div class="row g-4">
+
+            <!-- Location List -->
+            <div class="col-lg-4 col-xl-3">
+                <div class="location-card card h-100">
+
+                    <div class="card-heading">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    <i class="bi bi-list-ul text-success me-2"></i>
+                                    รายการสถานที่
+                                </h5>
+                                <small class="text-muted">เลือกสถานที่เพื่อแก้ไข</small>
+                            </div>
+
+                            <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">
+                                {{ locations|length }} รายการ
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-3">
+
+                        {% for item in locations %}
+                        <a href="?locationid={{ item.id }}"
+                           class="text-decoration-none">
+
+                            <div class="location-item
+                                {% if location and location.id == item.id %}active{% endif %}">
+
+                                <div class="location-icon">
+                                    <i class="bi bi-geo-alt-fill"></i>
+                                </div>
+
+                                <div class="flex-grow-1 overflow-hidden">
+                                    <div class="fw-semibold text-dark text-truncate">
+                                        {{ item.name }}
+                                    </div>
+                                    <small class="text-muted">
+                                        Location #{{ item.id }}
+                                    </small>
+                                </div>
+
+                                {% if location and location.id == item.id %}
+                                    <i class="bi bi-check-circle-fill text-success"></i>
+                                {% else %}
+                                    <i class="bi bi-chevron-right text-muted"></i>
+                                {% endif %}
+
+                            </div>
+                        </a>
+                        {% empty %}
+                            <div class="empty-state">
+                                <i class="bi bi-geo-alt display-4"></i>
+                                <p class="fw-semibold mt-3 mb-1">ยังไม่มีสถานที่</p>
+                                <small>กรอกข้อมูลด้านขวาเพื่อเพิ่มสถานที่ใหม่</small>
+                            </div>
+                        {% endfor %}
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="col-lg-8 col-xl-9">
+
+                <div class="location-card card">
+
+                    <div class="card-heading">
+                        <div class="d-flex align-items-center gap-3">
+
+                            <div class="location-icon"
+                                 style="{% if location %}background:#edf3ff;color:#0d6efd;{% endif %}">
+                                {% if location %}
+                                    <i class="bi bi-pencil-square"></i>
+                                {% else %}
+                                    <i class="bi bi-plus-lg"></i>
+                                {% endif %}
+                            </div>
+
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    {% if location %}
+                                        แก้ไขข้อมูลสถานที่
+                                    {% else %}
+                                        เพิ่มสถานที่ใหม่
+                                    {% endif %}
+                                </h5>
+                                <small class="text-muted">
+                                    ระบุชื่อและพิกัด GPS ของสถานที่
+                                </small>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <form method="post"
+                              action="{% url 'location' %}">
+                            {% csrf_token %}
+
+                            {% if location %}
+                                <input type="hidden" name="location_id" value="{{ location.id }}">
+                            {% endif %}
+
+                            <!-- Name -->
+                            <div class="mb-4">
+                                <label class="form-label">
+                                    ชื่อสถานที่ <span class="text-danger">*</span>
+                                </label>
+
+                                <div class="input-group">
+                                    <span class="input-group-text px-3">
+                                        <i class="bi bi-building"></i>
+                                    </span>
+
+                                    <input type="text"
+                                           name="name"
+                                           class="form-control"
+                                           placeholder="เช่น สำนักงานใหญ่, สำนักงานเชียงใหม่"
+                                           value="{{ location.name|default:'' }}"
+                                           maxlength="100"
+                                           required>
+                                </div>
+                            </div>
+
+                            <!-- Coordinates -->
+                            <div class="coordinate-box mb-4">
+
+                                <div class="d-flex align-items-center gap-2 mb-3">
+                                    <i class="bi bi-crosshair2 text-success fs-5"></i>
+                                    <strong>พิกัด GPS</strong>
+                                    <span class="badge bg-light text-secondary ms-auto">
+                                        Latitude / Longitude
+                                    </span>
+                                </div>
+
+                                <div class="row g-3">
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">
+                                            Latitude
+                                        </label>
+
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="bi bi-globe"></i>
+                                            </span>
+
+                                            <input type="number"
+                                                   step="any"
+                                                   name="latitude"
+                                                   class="form-control"
+                                                   placeholder="เช่น 18.7883"
+                                                   value="{{ location.latitude|default:'' }}">
+                                        </div>
+
+                                        <small class="text-muted">
+                                            ค่าละติจูด (-90 ถึง 90)
+                                        </small>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label">
+                                            Longitude
+                                        </label>
+
+                                        <div class="input-group">
+                                            <span class="input-group-text">
+                                                <i class="bi bi-compass"></i>
+                                            </span>
+
+                                            <input type="number"
+                                                   step="any"
+                                                   name="longitude"
+                                                   class="form-control"
+                                                   placeholder="เช่น 98.9853"
+                                                   value="{{ location.longitude|default:'' }}">
+                                        </div>
+
+                                        <small class="text-muted">
+                                            ค่าลองจิจูด (-180 ถึง 180)
+                                        </small>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                                <div class="text-muted small">
+                                    <i class="bi bi-shield-check text-success me-1"></i>
+                                    ตรวจสอบข้อมูลก่อนบันทึก
+                                </div>
+
+                                <div class="action-buttons d-flex gap-2">
+
+                                    {% if location %}
+                                        <a href="{% url 'location' %}"
+                                           class="btn btn-light border rounded-pill px-4">
+                                            ยกเลิก
+                                        </a>
+                                    {% endif %}
+
+                                    <button type="submit"
+                                            class="btn btn-success rounded-pill px-4">
+                                        <i class="bi bi-save me-2"></i>
+                                        {% if location %}บันทึกการแก้ไข{% else %}เพิ่มสถานที่{% endif %}
+                                    </button>
+
+                                </div>
+                            </div>
+
+                        </form>
+
+                        {% if location %}
+                        <hr class="my-4">
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                            <div>
+                                <div class="fw-semibold text-danger">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                    ลบสถานที่นี้
+                                </div>
+                                <small class="text-muted">
+                                    โปรดตรวจสอบก่อนลบข้อมูล
+                                </small>
+                            </div>
+
+                            <form method="post"
+                                  action="{% url 'delete_location' location.id %}"
+                                  class="delete-form"
+                                  onsubmit="return confirm('ยืนยันการลบสถานที่นี้หรือไม่?');">
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger rounded-pill px-4">
+                                    <i class="bi bi-trash me-1"></i>
+                                    ลบสถานที่
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+                <!-- Help -->
+                <div class="alert alert-info border-0 rounded-4 mt-4 mb-0 p-3">
+                    <div class="d-flex gap-3">
+                        <i class="bi bi-info-circle-fill fs-4"></i>
+                        <div>
+                            <strong>คำแนะนำการกรอกพิกัด</strong>
+                            <p class="small mb-0 mt-1">
+                                เปิด Google Maps แล้วคลิกขวาบนตำแหน่งที่ต้องการ
+                                จากนั้นคัดลอกค่าพิกัด Latitude และ Longitude
+                                มากรอกในช่องด้านบน
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+```

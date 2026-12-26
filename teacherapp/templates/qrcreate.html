@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+	.page-header {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+	body { background-color: #e0f2ff; }
+		.form-container {
+		background: #ffffff;
+		border-radius: 1rem;
+		padding: 2rem;
+		box-shadow: 0 0 20px rgba(0,0,0,0.1);
+		max-width: 800px;
+		margin: auto;
+	}
+	h2 { color: #007bff; }
+		.btn-primary { background-color: #3399ff; border: none; border-radius: 0.5rem; }
+		.btn-info { border-radius: 0.5rem; }
+</style>
+<div class="container py-5">
+  <!-- HEADER -->
+	<div class="page-header mb-4">
+		<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+			<div>
+				<h2 class="fw-bold text-warning">
+					QR Create Managemnt 
+				</h2>
+				<p class="text-muted mb-0">
+					สร้าง qr code สำหรับนักศึกษา แยกตามรายวิชา ภาคเรียน และปีการศึกษา
+				</p>
+			</div>
+
+			<a href="{% url 'teacher_main' %}"
+				class="btn btn-light">
+				<i class="bi bi-arrow-left"></i> Back To Teacher Main
+			</a>
+		</div>
+	</div>
+  <div class="form-container">
+    <h4 class="mb-4 text-center">✨ Manual Create QR Code for Student Check-In</h4>
+
+    <form method="post">
+      {% csrf_token %}
+      
+       <div class="mb-3">
+        <label for="subject" class="form-label">Subject</label>
+        <select id="subject" name="subject" class="form-select" required>
+          <option value="" disabled selected>-- Select Your Subject --</option>
+          {% for subject in subjects %}
+            <option value="{{ subject.id }}">{{ subject.code }} - {{ subject.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label for="building" class="form-label">Study Building</label>
+        <select id="building" name="building" class="form-select" required>
+          <option value="" disabled selected>-- Select Your Study Building --</option>
+          {% for b in buildings %}
+            <option value="{{ b.id }}">{{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label for="classroom" class="form-label">Classroom Number</label>
+        <select id="classroom" name="classroom" class="form-select" required>
+          <option value="" disabled selected>-- Please select Study Building first --</option>
+        </select>
+      </div>
+
+      <div class="mb-3 row">
+		<div class="col">
+			<label for="semester" class="form-label">Term/Semester</label>
+			<select id="semester" name="semester" class="form-select" required>
+				<option value="" disabled selected>-- Select Term --</option>
+				{% for value, label in semester_options %}
+					<option value="{{ value }}">
+						{{ label|title }}
+					</option>
+				{% endfor %}
+			</select>
+		</div>	
+		<!-- Year -->
+    <div class="col-md-6 mb-3">
+        <label for="year" class="form-label">Academic Year</label>
+
+        <select id="year" name="year" class="form-select" required>
+            <option value="" disabled selected>-- Select Year --</option>
+            {% for item in year_options %}
+                <option value="{{ item }}">
+                    {{ item }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+        <div class="col">
+          <label for="date" class="form-label">Teaching Date</label>
+          <input type="date" id="date" name="date" class="form-control" required>
+        </div>
+        <div class="col">
+          <label for="start_time" class="form-label">Start Time</label>
+          <input type="time" id="start_time" name="start_time" class="form-control" required>
+        </div>
+        <div class="col">
+          <label for="end_time" class="form-label">End Time</label>
+          <input type="time" id="end_time" name="end_time" class="form-control" required>
+        </div>
+      </div>
+	  <div class="mb-3">
+		<label class="form-label">QR Code Validity</label>
+		<div class="alert alert-info">
+			QR Code will only be valid during the scheduled
+			check-in period.
+		</div>
+	  </div>	
+      <div class="d-grid gap-2 mt-3">
+        <button type="submit" class="btn btn-primary">✅ Manual generate QR Code for Student Check-In</button>
+      </div>
+	</form>
+
+    
+	{% if qr_code_url %}
+
+	<div class="card shadow-sm border-0 mt-4">
+		<div class="card-header bg-success text-white">
+			<h5 class="mb-0">
+				<i class="bi bi-qr-code me-2"></i>
+				QR Code Created Successfully
+			</h5>
+		</div>
+
+		<div class="card-body text-center">
+
+			<img src="{{ qr_code_url }}"
+				 alt="Attendance QR Code"
+				 class="img-fluid mb-3"
+				 style="max-width:280px;">
+
+			<hr>
+
+			<div class="text-start">
+
+				<label class="form-label fw-bold">
+					Session Code
+				</label>
+
+				<input type="text"
+					   class="form-control mb-3"
+					   value="{{ session_code }}"
+					   readonly>
+
+				<label class="form-label fw-bold">
+					QR Token
+				</label>
+
+				<input type="text"
+					   class="form-control mb-3"
+					   value="{{ qr_token }}"
+					   readonly>
+
+				<label class="form-label fw-bold">
+					Scan URL
+				</label>
+
+				<div class="input-group mb-3">
+					<input type="text"
+						   id="scanUrl"
+						   class="form-control"
+						   value="{{ scan_url }}"
+						   readonly>
+
+					<button type="button"
+							class="btn btn-outline-success"
+							onclick="copyScanUrl()">
+						<i class="bi bi-clipboard"></i>
+						Copy
+					</button>
+				</div>
+
+			</div>
+
+			<a href="{{ qr_code_url }}"
+			   download
+			   class="btn btn-success">
+				<i class="bi bi-download me-1"></i>
+				Download QR Code
+			</a>
+
+		</div>
+	</div>
+	<script>
+		function copyScanUrl() {
+			const input = document.getElementById('scanUrl');
+
+			navigator.clipboard.writeText(input.value)
+				.then(() => {
+					alert('Scan URL copied successfully');
+				})
+				.catch(() => {
+					input.select();
+					document.execCommand('copy');
+					alert('Scan URL copied successfully');
+				});
+		}
+	</script>
+
+	{% endif %}
+
+	{% if error %}
+	<div class="alert alert-danger mt-3">
+		{{ error }}
+	</div>
+	{% endif %}
+ </div>
+</div>
+<script>
+function copyScanUrl() {
+    const input = document.getElementById('scanUrl');
+
+    navigator.clipboard.writeText(input.value)
+        .then(() => {
+            alert('Scan URL copied successfully');
+        })
+        .catch(() => {
+            input.select();
+            document.execCommand('copy');
+            alert('Scan URL copied successfully');
+        });
+}
+</script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  $('#building').change(function() {
+    var buildingId = $(this).val();
+    if (buildingId) {
+      $.ajax({
+        url: "{% url 'get_classrooms' %}",
+        data: { 'building_id': buildingId },
+        success: function(response) {
+          var $classroom = $('#classroom');
+          $classroom.empty();
+          $classroom.append('<option value="" disabled selected>-- Select Classroom --</option>');
+          $.each(response.classrooms, function(index, room) {
+            $classroom.append('<option value="' + room.id + '">' + room.room_number + '</option>');
+          });
+          $classroom.prop('disabled', false);
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

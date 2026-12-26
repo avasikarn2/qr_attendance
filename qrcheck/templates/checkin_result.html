@@ -1,0 +1,60 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="bg-gradient-to-br from-green-50 to-green-100 min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white shadow-xl rounded-2xl p-6 w-full max-w-md text-center">
+
+    {% if message %}
+      <h2 class="text-2xl font-bold text-green-600 mb-4">
+        🎉 ผลการเช็กอิน
+      </h2>
+
+      <p class="text-gray-700 text-lg mb-4">{{ message }}</p>
+
+      {% if subject %}
+      <div class="text-left space-y-2">
+
+        <p><span class="font-semibold">🆔 รหัสนักศึกษา:</span> {{ student_id }}</p>
+        <p><span class="font-semibold">👤 ชื่อนักศึกษา:</span> {{ student_name }}</p>
+        <p><span class="font-semibold">📘 วิชา:</span> {{ subject }}</p>
+        <p><span class="font-semibold">👨‍🏫 อาจารย์:</span> {{ teacher }}</p>
+        <p><span class="font-semibold">🏫 อาคาร:</span> {{ building }}</p>
+        <p><span class="font-semibold">🚪 ห้อง:</span> {{ classroom }}</p>
+		<p><span class="font-semibold">📅 ภาคการศึกษา:</span> {{ semester }}</p>
+		<p><span class="font-semibold">📅 ปีการศีกษา:</span> {{ year }}</p
+        <p><span class="font-semibold">📅 วัน:</span> {{ date|date:"d/m/Y" }}</p>
+        <p>
+          <span class="font-semibold">🕒 เวลาเรียน:</span>
+          {{ start_time|time:"H:i" }} - {{ end_time|time:"H:i" }}
+        </p>
+
+        <p>
+          <span class="font-semibold">📍 สถานะเช็กอิน:</span>
+          {% if status == 'on_time' %}
+            <span class="text-green-600 font-bold">ตรงเวลา</span>
+          {% elif status == 'late' %}
+            <span class="text-orange-600 font-bold">สาย</span>
+          {% endif %}
+        </p>
+
+      </div>
+      {% endif %}
+
+    {% else %}
+      <h2 class="text-2xl font-bold text-red-600 mb-4">
+        ⚠️ เกิดข้อผิดพลาด
+      </h2>
+      <p class="text-gray-700">ไม่สามารถบันทึกการเช็กอินได้</p>
+    {% endif %}
+
+    <a href="/"
+       class="mt-6 inline-block bg-blue-600 text-white px-5 py-3 rounded-xl shadow hover:bg-blue-700 transition text-lg">
+      🔙 กลับหน้าแรก
+    </a>
+
+  </div>
+</div>
+{% endblock %}

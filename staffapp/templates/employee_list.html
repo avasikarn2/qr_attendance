@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Management{% endblock %}
+
+{% block content %}
+<style>
+.page-header {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid py-4">
+	<!-- Page Header -->
+	<div class="page-header mb-4">
+		<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+			<div>
+				<h2 class="fw-bold mb-1">
+					<i class="bi bi-people-fill text-success"></i>
+					Employee Management
+				</h2>
+				<p class="text-muted mb-0">จัดการข้อมูลอาจารย์และเจ้าหน้าที่</p>
+			</div>
+			<div>
+				<a href="{% url 'staff_dashboard' %}"
+					class="btn btn-light">
+					<i class="bi bi-arrow-left"></i> Back To Sfaff Dashboard
+				</a>
+			</div>
+		</div>
+	</div>
+	<div>
+		<a href="{% url 'employee_add' %}" class="btn btn-success">
+				<i class="bi bi-person-plus-fill"></i> เพิ่มพนักงาน
+		</a>
+	</div>
+	
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">พนักงานทั้งหมด</div>
+                    <h3 class="fw-bold">{{ total_employees }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">กำลังใช้งาน</div>
+                    <h3 class="fw-bold text-success">{{ active_employees }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted">ปิดใช้งาน</div>
+                    <h3 class="fw-bold text-danger">{{ inactive_employees }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-2">
+
+                <div class="col-md-4">
+                    <input type="text"
+                           name="q"
+                           class="form-control"
+                           placeholder="ค้นหาชื่อ Username หรือเบอร์โทร"
+                           value="{{ search }}">
+                </div>
+
+                <div class="col-md-3">
+                    <select name="role" class="form-select">
+                        <option value="">ทุกตำแหน่ง</option>
+                        <option value="teacher" {% if selected_role == 'teacher' %}selected{% endif %}>
+                            Teacher
+                        </option>
+                        <option value="staff" {% if selected_role == 'staff' %}selected{% endif %}>
+                            Staff
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="department" class="form-select">
+                        <option value="">ทุกแผนก</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept.id }}"
+                                {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>
+                                {{ dept.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> ค้นหา
+                    </button>
+                    <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Employee Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">รายชื่อพนักงาน</h5>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Username</th>
+                        <th>ชื่อ-นามสกุล</th>
+                        <th>เบอร์โทรศัพท์</th>
+                        <th>ตำแหน่ง</th>
+                        <th>แผนก</th>
+                        <th>สถานะ</th>
+                        <th class="text-center">จัดการ</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for employee in employees %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td class="fw-semibold">
+                            {{ employee.user.username }}
+                        </td>
+
+                        <td>
+                            {{ employee.user.first_name }}
+                            {{ employee.user.last_name }}
+                        </td>
+
+                        <td>{{ employee.phone|default:"-" }}</td>
+
+                        <td>
+                            {% if employee.role == 'teacher' %}
+                                <span class="badge bg-primary">Teacher</span>
+							{% elif employee.role == 'staff' %}
+                                <span class="badge bg-info text-dark">Staff</span>
+							{% else %}
+                                <span class="badge bg-info text-dark">Director</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ employee.department.name|default:"-" }}
+                        </td>
+
+                        <td>
+                            {% if employee.user.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-1">
+
+                                <a href="{% url 'employee_edit' employee.pk %}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="แก้ไข">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+
+                                {% if employee.user != request.user %}
+                                <form method="POST"
+                                      action="{% url 'employee_toggle_active' employee.pk %}"
+                                      onsubmit="return confirm('ยืนยันการเปลี่ยนสถานะบัญชีพนักงานนี้?');">
+                                    {% csrf_token %}
+
+                                    {% if employee.user.is_active %}
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                title="ปิดใช้งาน">
+                                            <i class="bi bi-person-x"></i>
+                                        </button>
+                                    {% else %}
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-success"
+                                                title="เปิดใช้งาน">
+                                            <i class="bi bi-person-check"></i>
+                                        </button>
+                                    {% endif %}
+                                </form>
+                                {% endif %}
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-people fs-1 d-block mb-2"></i>
+                            ไม่พบข้อมูลพนักงาน
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

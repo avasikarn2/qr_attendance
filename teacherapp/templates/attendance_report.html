@@ -1,0 +1,306 @@
+
+{% extends "base.html" %}
+
+{% block title %} Classroom Attendance Report{% endblock %}
+
+{% block content %}
+<style>
+.page-header {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+	<div class="page-header mb-4">
+		<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+			<div>
+				<h2 class="fw-bold mb-1">
+					<i class="bi bi-clipboard-data text-success"></i>
+					Classroom Attendance Report
+				</h2>
+				<p class="text-muted mb-0">
+					รายงานสรุปการเข้าเรียนแยกตามรายวิชา ภาคเรียน และปีการศึกษา
+				</p>
+			</div>
+
+			<a href="{% url 'teacher_main' %}"
+			    class="btn btn-light">
+				<i class="bi bi-arrow-left"></i> Back To Teacher Main
+			</a>
+		</div>
+	</div>
+
+    <!-- FILTER -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-success text-white">
+            <i class="bi bi-funnel"></i> Report Filters
+        </div>
+
+        <div class="card-body">
+
+            <form method="GET"
+                  action="{% url 'attendance_report' %}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            รายวิชา
+                        </label>
+
+                        <select name="subject"
+                                class="form-select"
+                                required>
+
+                            <option value="">-- เลือกรายวิชา --</option>
+
+                            {% for item in subjects %}
+                            <option value="{{ item.subject_id }}"
+                                {% if selected_subject == item.subject_id|stringformat:"s" %}
+                                    selected
+                                {% endif %}>
+                                {{ item.subject__code }} -
+                                {{ item.subject__name }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            ภาคเรียน
+                        </label>
+
+                        <select name="semester"
+                                class="form-select"
+                                required>
+
+                            <option value="">-- เลือกภาคเรียน --</option>
+
+                            {% for item in semesters %}
+                            <option value="{{ item }}"
+                                {% if selected_semester == item %}
+                                    selected
+                                {% endif %}>
+                                {{ item }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">
+                            ปีการศึกษา
+                        </label>
+
+                        <select name="year"
+                                class="form-select"
+                                required>
+
+                            <option value="">-- เลือกปีการศึกษา --</option>
+
+                            {% for item in years %}
+                            <option value="{{ item }}"
+                                {% if selected_year == item|stringformat:"s" %}
+                                    selected
+                                {% endif %}>
+                                {{ item }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit"
+                                class="btn btn-success w-100">
+                            <i class="bi bi-search"></i> แสดงรายงาน
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    {% if report_ready %}
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">นักศึกษาลงทะเบียน</div>
+                    <h2 class="fw-bold text-primary mb-0">
+                        {{ total_students }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">จำนวนคาบเรียน</div>
+                    <h2 class="fw-bold text-info mb-0">
+                        {{ total_sessions }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">นักศึกษาที่ลงทะเบียนและรายงาน</div>
+                    <h2 class="fw-bold text-success mb-0">
+                        {{ report_rows|length }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">ภาคเรียน / ปีการศึกษา</div>
+                    <h4 class="fw-bold mb-0">
+                        {{ selected_semester }} / {{ selected_year }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- EXPORT -->
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-table"></i> Student Attendance Summary
+        </h5>
+
+        <a href="{% url 'attendance_report_excel' %}?subject={{ selected_subject|urlencode }}&semester={{ selected_semester|urlencode }}&year={{ selected_year|urlencode }}"
+           class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i>
+            Export Excel
+        </a>
+
+    </div>
+
+    {% if total_sessions == 0 %}
+        <div class="alert alert-warning">
+            ไม่พบ Session ของรายวิชา ภาคเรียน และปีการศึกษาที่เลือก
+        </div>
+    {% elif report_rows %}
+
+    <!-- REPORT TABLE -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover table-striped align-middle mb-0">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="text-center">#</th>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th class="text-center">Sessions</th>
+                            <th class="text-center">Attended</th>
+                            <th class="text-center">On Time</th>
+                            <th class="text-center">Late</th>
+                            <th class="text-center">Absent</th>
+                            <th style="min-width:150px;">Attendance Rate</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in report_rows %}
+                        <tr>
+                            <td class="text-center">
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td class="fw-semibold">
+                                {{ item.student_id }}
+                            </td>
+
+                            <td>
+                                {{ item.student_name }}
+                            </td>
+
+                            <td class="text-center">
+                                {{ item.total_sessions }}
+                            </td>
+
+                            <td class="text-center text-success fw-bold">
+                                {{ item.attended }}
+                            </td>
+
+                            <td class="text-center">
+                                {{ item.on_time }}
+                            </td>
+
+                            <td class="text-center text-warning fw-bold">
+                                {{ item.late }}
+                            </td>
+
+                            <td class="text-center text-danger fw-bold">
+                                {{ item.absent }}
+                            </td>
+
+                            <td>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small class="fw-semibold">
+                                        {{ item.attendance_rate }}%
+                                    </small>
+                                </div>
+
+                                <div class="progress"
+                                     style="height:8px;">
+                                    <div class="progress-bar bg-success"
+                                         role="progressbar"
+                                         style="width:{{ item.attendance_rate }}%"
+                                         aria-valuenow="{{ item.attendance_rate }}"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+    {% else %}
+
+        <div class="alert alert-info">
+            ไม่พบรายชื่อนักศึกษาที่ลงทะเบียนในรายวิชานี้
+        </div>
+
+    {% endif %}
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

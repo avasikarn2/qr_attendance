@@ -1,0 +1,387 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+.page-header {
+        background: linear-gradient(135deg, #35b276, #218c5b);
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+    }
+</style>
+<div class="container-fluid py-4">
+
+  <!-- HEADER -->
+	<div class="page-header mb-4">
+		<div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+			<div>
+				<h2 class="fw-bold text-warning">
+					📊 Teacher Attendance Dashboard
+				</h2>
+				<p class="text-muted mb-0">
+					Real-time Student Attendance Monitoring
+				</p>
+			</div>
+
+			<span class="badge bg-success fs-6 mt-2">
+				● Live Monitoring
+			</span>
+			<a href="{% url 'teacher_main' %}"
+			    class="btn btn-light">
+				<i class="bi bi-arrow-left"></i> Back To Teacher Main
+			</a>
+		</div>
+	</div>
+	
+	{% if selected_session %}
+	
+	<a href="{% url 'export_attendance_excel' selected_session.id %}"
+	   class="btn btn-success">
+		<i class="bi bi-file-earmark-excel"></i>
+		Export to Excel
+	</a>
+	
+	{% endif %}
+
+    {% if selected_session %}
+
+    <!-- Session Selection -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" id="sessionForm">
+                <label class="form-label fw-bold">
+                    Select Class Session
+                </label>
+
+                <select name="session_id"
+                        class="form-select"
+                        onchange="document.getElementById('sessionForm').submit()">
+
+                    {% for s in sessions %}
+                    <option value="{{ s.id }}"
+                        {% if selected_session.id == s.id %}selected{% endif %}>
+                        {{ s.subject.code }} - {{ s.subject.name }}
+                        | {{ s.date|date:"d/m/Y" }}
+                        | {{ s.start_time|time:"H:i" }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </form>
+
+            <hr>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <strong>📘 Subject:</strong>
+                    {{ selected_session.subject.name }}
+                </div>
+
+                <div class="col-md-4">
+                    <strong>📅 Date:</strong>
+                    {{ selected_session.date|date:"d/m/Y" }}
+                </div>
+
+                <div class="col-md-4">
+                    <strong>🕒 Time:</strong>
+                    {{ selected_session.start_time|time:"H:i" }}
+                    -
+                    {{ selected_session.end_time|time:"H:i" }}
+                </div>
+
+                <div class="col-md-4 mt-2">
+                    <strong>👨‍🏫 Teacher:</strong>
+                    {% if selected_session.user %}
+                        {{ selected_session.user.get_full_name|default:selected_session.user.username }}
+                    {% elif selected_session.subject.teacher %}
+                        {{ selected_session.subject.teacher.user.get_full_name|default:selected_session.subject.teacher.user.username }}
+                    {% endif %}
+                </div>
+
+                <div class="col-md-4 mt-2">
+                    <strong>🏫 Building:</strong>
+                    {{ selected_session.classroom.building.name|default:"-" }}
+                </div>
+
+                <div class="col-md-4 mt-2">
+                    <strong>🚪 Classroom:</strong>
+                    {{ selected_session.classroom.room_number|default:"-" }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-2">
+            <div class="card shadow-sm border-primary h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Total Students</h6>
+                    <h2 class="text-primary fw-bold" id="totalStudents">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-2">
+            <div class="card shadow-sm border-success h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Checked In</h6>
+                    <h2 class="text-success fw-bold" id="checkedIn">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-2">
+            <div class="card shadow-sm border-info h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">On Time</h6>
+                    <h2 class="text-info fw-bold" id="onTime">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-2">
+            <div class="card shadow-sm border-warning h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Late</h6>
+                    <h2 class="text-warning fw-bold" id="late">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-2">
+            <div class="card shadow-sm border-danger h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Not Checked In</h6>
+                    <h2 class="text-danger fw-bold" id="absent">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-2">
+            <div class="card shadow-sm border-secondary h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Attendance</h6>
+                    <h2 class="fw-bold" id="attendanceRate">0%</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Attendance Progress -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-2">
+                <strong>Attendance Progress</strong>
+                <strong id="progressText">0%</strong>
+            </div>
+
+            <div class="progress" style="height: 20px;">
+                <div id="attendanceProgress"
+                     class="progress-bar bg-success"
+                     role="progressbar"
+                     style="width: 0%">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                👨‍🎓 Student Attendance Records
+            </h5>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Student ID</th>
+                        <th>Student Name</th>
+                        <th>Check-in Time</th>
+                        <th>Latitude</th>
+						<th>Longitude</th>
+						<th>Google Map</th>
+						<th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="attendanceTable">
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            Loading attendance data...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <p class="text-muted text-end mt-3 small">
+        Last updated: <span id="lastUpdated">-</span>
+        | Auto refresh every 5 seconds
+    </p>
+
+    {% else %}
+
+    <div class="alert alert-info text-center shadow-sm">
+        <h5>📚 No Class Sessions Found</h5>
+        <p class="mb-0">
+            ยังไม่มีคาบเรียนที่คุณสอนหรือสร้างไว้
+        </p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% if selected_session %}
+```html
+<script>
+const dashboardUrl = "{% url 'teacher_dashboard_data' selected_session.id %}";
+
+function updateDashboard() {
+
+    fetch(dashboardUrl)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Unable to load attendance data");
+            }
+            return response.json();
+        })
+        .then(data => {
+
+            document.getElementById('totalStudents').textContent =
+                data.total_students;
+
+            document.getElementById('checkedIn').textContent =
+                data.checked_in;
+
+            document.getElementById('onTime').textContent =
+                data.on_time;
+
+            document.getElementById('late').textContent =
+                data.late;
+
+            document.getElementById('absent').textContent =
+                data.absent;
+
+            document.getElementById('attendanceRate').textContent =
+                data.attendance_rate + '%';
+
+            document.getElementById('progressText').textContent =
+                data.attendance_rate + '%';
+
+            document.getElementById('attendanceProgress').style.width =
+                data.attendance_rate + '%';
+
+            // Update attendance table
+            const tbody = document.getElementById('attendanceTable');
+            tbody.replaceChildren();
+
+            if (data.records.length === 0) {
+
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+
+                cell.colSpan = 8;
+                cell.className = 'text-center text-muted py-4';
+                cell.textContent = 'ยังไม่มีนักเรียนเช็กอิน';
+
+                row.appendChild(cell);
+                tbody.appendChild(row);
+
+            } else {
+
+                data.records.forEach((record, index) => {
+
+                    const row = document.createElement('tr');
+
+                    const values = [
+                        index + 1,
+                        record.student_id,
+                        record.student_name,
+                        record.checkin_time,
+                        record.latitude ?? '-',
+                        record.longitude ?? '-'
+                    ];
+
+                    values.forEach(value => {
+                        const cell = document.createElement('td');
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+
+                    // GPS Map link
+                    const mapCell = document.createElement('td');
+
+                    if (
+                        record.latitude != null &&
+                        record.longitude != null
+                    ) {
+                        const mapLink = document.createElement('a');
+
+                        mapLink.href =
+                            `https://www.google.com/maps?q=${encodeURIComponent(record.latitude)},${encodeURIComponent(record.longitude)}`;
+
+                        mapLink.target = '_blank';
+                        mapLink.rel = 'noopener noreferrer';
+                        mapLink.className = 'btn btn-sm btn-outline-primary';
+                        mapLink.textContent = 'View Map';
+
+                        mapCell.appendChild(mapLink);
+
+                    } else {
+                        mapCell.textContent = '-';
+                    }
+
+                    row.appendChild(mapCell);
+
+                    // Status
+                    const statusCell = document.createElement('td');
+                    const badge = document.createElement('span');
+
+                    if (record.status === 'on_time') {
+                        badge.className = 'badge bg-success';
+                        badge.textContent = 'On Time';
+                    } else {
+                        badge.className = 'badge bg-warning text-dark';
+                        badge.textContent = 'Late';
+                    }
+
+                    statusCell.appendChild(badge);
+                    row.appendChild(statusCell);
+
+                    tbody.appendChild(row);
+
+                });
+            }
+
+            document.getElementById('lastUpdated').textContent =
+                new Date().toLocaleTimeString();
+
+        })
+        .catch(error => {
+            console.error('Dashboard error:', error);
+
+            document.getElementById('lastUpdated').textContent =
+                'Update failed';
+        });
+}
+
+// Load immediately
+updateDashboard();
+
+// Refresh every 5 seconds
+setInterval(updateDashboard, 5000);
+</script>
+{% endif %}
+```
+{% endblock %}

@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Staff Dashboard - Classroom Attendance App{% endblock %}
+
+{% block content %}
+
+<style>
+    .staff-dashboard {
+        min-height: 80vh;
+        background: #f5f8f7;
+        padding: 30px 0 50px;
+    }
+
+    .staff-header {
+        background: linear-gradient(135deg, #146c43, #35b276);
+        color: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 25px rgba(25, 135, 84, .15);
+    }
+
+    .staff-card {
+        height: 100%;
+        border: 0;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .05);
+        overflow: hidden;
+        transition: all .25s ease;
+    }
+
+    .staff-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, .10);
+    }
+
+    .staff-card .card-body {
+        padding: 25px;
+    }
+
+    .staff-icon {
+        width: 62px;
+        height: 62px;
+        border-radius: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin-bottom: 20px;
+    }
+
+    .icon-report {
+        background: #e6f5ec;
+        color: #198754;
+    }
+
+    .icon-location {
+        background: #e7efff;
+        color: #0d6efd;
+    }
+
+    .icon-office {
+        background: #fff1df;
+        color: #e58b16;
+    }
+
+    .staff-card h5 {
+        font-weight: 700;
+        color: #263238;
+        margin-bottom: 10px;
+    }
+
+    .staff-card p {
+        color: #718096;
+        font-size: .92rem;
+        min-height: 48px;
+        line-height: 1.6;
+    }
+
+    .staff-btn {
+        width: 100%;
+        border-radius: 50px;
+        padding: 10px 18px;
+        font-weight: 600;
+    }
+
+    .staff-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 28px;
+    }
+
+    @media (max-width: 576px) {
+        .staff-dashboard {
+            padding: 18px 0 30px;
+        }
+
+        .staff-header {
+            padding: 22px 18px;
+            border-radius: 15px;
+        }
+
+        .staff-header h2 {
+            font-size: 1.4rem;
+        }
+
+        .staff-card .card-body {
+            padding: 20px;
+        }
+
+        .staff-icon {
+            width: 54px;
+            height: 54px;
+            font-size: 24px;
+        }
+
+        .staff-card p {
+            min-height: auto;
+        }
+    }
+</style>
+
+<div class="staff-dashboard">
+    <div class="container">
+        <!-- Dashboard Header -->
+        <div class="staff-header">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+				<div>
+					<h2 class="fw-bold mb-1">
+						<i class="bi bi-people-fill text-success"></i>
+						Staff Dashboard
+					</h2>
+					<p class="text-warning mb-0">หน้าจัดการบริหารข้อมูลระบบงานสำหรับเจ้าหน้าที่</p>
+				</div>
+				<div>
+					<span class="badge bg-light text-success fs-6 px-3 py-2">
+						<i class="bi bi-check-circle-fill me-1"></i>
+						Staff Portal
+					</span>
+				</div>
+				<div>
+					<a href="{% url 'main' %}"
+						class="btn btn-light">
+						<i class="bi bi-arrow-left"></i> Back To Main
+					</a>
+				</div>
+			</div>
+		</div>
+            
+		<!-- QR MANAGEMENT -->
+		<h5 class="section-title">
+			<i class="bi bi-qr-code me-2"></i>
+			QR Code Management
+		</h5>
+		<div class="row g-4 mb-4">
+            <!-- QR Auto create -->
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="card staff-card">
+                    <div class="card-body">
+                        <div class="staff-icon icon-card">
+                            <img src="{% static 'images/qrcode_logo.png' %}" alt="Qrcode Logo">
+                        </div>
+
+                        <h5>QR Generate Managemnet</h5>
+
+                        <p>
+                           Generate QR Sessions
+                        </p>
+						<a href="{% url 'staff_generate_sessions' %}"
+                           class="btn btn-success staff-btn">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            Manage QR Code
+                        </a>
+
+                        <!-- -->
+                    </div>
+                </div>
+            </div>
+			<!-- Staff QR Management -->
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="card staff-card">
+                    <div class="card-body">
+                        <div class="staff-icon icon-card">
+                            <img src="{% static 'images/class_logo.png' %}" alt="Class Office Logo">
+                        </div>
+
+                        <h5>QR Sessions Management</h5>
+
+                        <p>
+                           View Edit Delete QR Sessions
+                        </p>
+						<a href="{% url 'staff_qr_management' %}"
+                           class="btn btn-warning staff-btn">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            Manage QR sessions
+                        </a>
+
+                        <!-- -->
+                    </div>
+                </div>
+            </div>
+		</div>
+		<!-- HR MANAGEMENT -->
+		<h5 class="section-title">
+			<i class="bi bi-qr-code me-2"></i>
+			HR MANAGEMENT
+		</h5>
+		<div class="row g-4 mb-4">
+		<!-- Department Management -->
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="card staff-card">
+                    <div class="card-body">
+                        <div class="staff-icon icon-office">
+                            <img src="{% static 'images/office_logo.png' %}" alt="Office Logo">
+                        </div>
+
+                        <h5>Department Management</h5>
+
+                        <p>
+                            เพิ่มและแก้ไขข้อมูลหน่วยงาน
+                          
+                        </p>
+
+                        <a href="{% url 'department' %}"
+                           class="btn btn-primary staff-btn">
+                             <i class="bi bi-geo-alt me-1"></i>
+                            Manage Departments
+                        </a>
+                    </div>
+                </div>
+            </div>
+		
+			<!-- Employee Management -->
+			<div class="col-12 col-sm-6 col-lg-4">
+				<div class="card staff-card">
+					<div class="card-body">
+						<div class="staff-icon"
+							 style="background:#f0e9ff;color:#7952b3;">
+							<img src="{% static 'images/employee_logo.png' %}" alt="Employee Logo">
+						</div>
+
+						<h5>Employee Management</h5>
+
+						<p>
+							เพิ่ม แก้ไข และจัดการข้อมูลพนักงาน
+							กำหนดรหัสพนักงาน แผนก และสิทธิ์ User / Staff
+						</p>
+						<a href="{% url 'employee_list' %}"
+                           class="btn btn-primary staff-btn">
+                            <i class="bi bi-building me-1"></i>
+                            Manage Employees
+                        </a>
+
+						
+					</div>
+				</div>
+			</div>
+			<div class="col-12 col-sm-6 col-lg-4">
+                <div class="card staff-card">
+                    <div class="card-body">
+                        <div class="staff-icon icon-Building">
+                            <img src="{% static 'images/student_logo.png' %}" alt="Student Logo">
+                        </div>
+
+                        <h5>Student Management</h5>
+
+                        <p>
+                            เพิ่ม แก้ไข และจัดการข้อมูล student
+                            รวมถึง สำหรับระบบลงเวลาทำงาน
+                        </p>
+
+                        <a href="{% url 'student_list' %}"
+                           class="btn btn-primary staff-btn">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            Manage Students
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+	    <!-- Classroom MANAGEMENT -->
+		<h5 class="section-title">
+			<i class="bi bi-qr-code me-2"></i>
+			Classroom Management
+		</h5>
+		<div class="row g-4 mb-4">
+			<!-- Subject Management -->
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="card staff-card">
+                    <div class="card-body">
+                        <div class="staff-icon icon-office">
+                            <img src="{% static 'images/classroom_logo.png' %}" alt="Classroom Logo">
+                        </div>
+
+                        <h5>Subject Management</h5>
+
+                        <p>
+                            เพิ่มและแก้ไขข้อมูลเลขห้องเรียน
+                        </p>
+
+                        <a href="{% url 'subject_list' %}"
+						    class="btn btn-warning text-dark staff-btn">
+							<i class="bi bi-book-half"></i>
+							Manage Subjects   
+						</a>
+                    </div>
+                </div>
+            </div>
+			<!-- Enrollment Management -->
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="card staff-card">
+                    <div class="card-body">
+                        <div class="staff-icon icon-office">
+                            <img src="{% static 'images/checkin_logo.png' %}" alt="Checkin Office Logo">
+                        </div>
+
+                        <h5>Enrollment Management</h5>
+
+                        <p>
+                            เพิ่มและแก้ไขข้อมูลการลงทะเบียน
+                          
+                        </p>
+
+                        <a href="{% url 'enrollment_list' %}"
+                           class="btn btn-warning text-dark staff-btn">
+                            <i class="bi bi-building me-1"></i>
+                            Manage Enrollments
+                        </a>
+                    </div>
+                </div>
+            </div>
+			<!-- Schedule Management -->
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="card staff-card">
+                    <div class="card-body">
+                        <div class="staff-icon icon-office">
+                            <img src="{% static 'images/timetable_logo.png' %}" alt="Time table Logo">
+                        </div>
+
+                        <h5>Schedule Management</h5>
+
+                        <p>
+                            เพิ่มและแก้ไขข้อมูลตารางเรียน
+                          
+                        </p>
+
+                        <a href="{% url 'schedule_list' %}"
+                           class="btn btn-warning text-dark staff-btn">
+                            <i class="bi bi-building me-1"></i>
+                            Manage Schedules
+                        </a>
+                    </div>
+                </div>
+            </div>
+		</div>
+		<!-- Facility MANAGEMENT -->
+		<h5 class="section-title">
+			<i class="bi bi-qr-code me-2"></i>
+			Facility Management
+		</h5>
+		<div class="row g-4 mb-4">
+		    <!-- Building Management -->
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="card staff-card">
+                    <div class="card-body">
+                        <div class="staff-icon icon-Building">
+                            <img src="{% static 'images/gps_logo.png' %}" alt="Gps Logo">
+                        </div>
+
+                        <h5>GPS Location Management</h5>
+
+                        <p>
+                            เพิ่ม แก้ไข และจัดการข้อมูล GPS
+							Location
+                        </p>
+
+                        <a href="{% url 'location' %}"
+                           class="btn btn-dark staff-btn">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            Manage Locations
+                        </a>
+                    </div>
+                </div>
+            </div>
+		
+            <!-- Building Management -->
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="card staff-card">
+                    <div class="card-body">
+                        <div class="staff-icon icon-Building">
+                            <img src="{% static 'images/office_logo.png' %}" alt="Office Logo">
+                        </div>
+
+                        <h5>Building Management</h5>
+
+                        <p>
+                            เพิ่ม แก้ไข และจัดการข้อมูล Building
+                            รวมถึง สำหรับระบบลงเวลาทำงาน
+                        </p>
+
+                        <a href="{% url 'building' %}"
+                           class="btn btn-dark staff-btn">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            Manage buildings
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Office Management -->
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="card staff-card">
+                    <div class="card-body">
+                        <div class="staff-icon icon-office">
+                            <img src="{% static 'images/office_logo.png' %}" alt="Office Logo">
+                        </div>
+
+                        <h5>Classroom Management</h5>
+
+                        <p>
+                            เพิ่มและแก้ไขข้อมูลเลขห้องเรียน
+                          
+                        </p>
+
+                        <a href="{% url 'classroom' %}"
+                           class="btn btn-dark staff-btn">
+                            <i class="bi bi-building me-1"></i>
+                            Manage Classrooms
+                        </a>
+                    </div>
+                </div>
+            </div>
+		</div>
+		<!-- Footer -->
+        <div class="staff-footer">
+            <div class="text-muted small">
+                <i class="bi bi-shield-check text-success me-1"></i>
+                Classroom Attendance Staff Administration System
+            </div>
+
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit"
+                        class="btn btn-outline-danger rounded-pill px-4">
+                    <i class="bi bi-box-arrow-right me-1"></i>
+                    Log Out
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+```

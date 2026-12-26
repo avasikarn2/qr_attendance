@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Classroom Attendance Application{% endblock %}
+
+{% block content %}
+
+<style>
+    .main-page {
+        min-height: calc(100vh - 56px);
+        background: linear-gradient(135deg, #f0faf5, #f7fbff);
+        padding: 35px 0;
+    }
+
+    .app-intro {
+        padding: 30px 25px;
+    }
+
+    .app-logo {
+        width: 75px;
+        height: 75px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 20px;
+       
+        color: white;
+        font-size: 36px;
+        margin-bottom: 22px;
+        box-shadow: 0 8px 20px rgba(53, 178, 118, .2);
+    }
+
+    .app-title {
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 800;
+        color: #176b48;
+        line-height: 1.2;
+    }
+
+    .app-subtitle {
+        font-size: 1.15rem;
+        color: #64748b;
+        margin-top: 15px;
+        line-height: 1.8;
+    }
+
+    .feature-card {
+        background: white;
+        border: 0;
+        border-radius: 15px;
+        padding: 18px;
+        height: 100%;
+        box-shadow: 0 4px 15px rgba(0,0,0,.04);
+        transition: .2s;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0,0,0,.08);
+    }
+
+    .feature-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: #e7f8ef;
+        color: #23945f;
+        font-size: 23px;
+        margin-bottom: 12px;
+    }
+
+    .feature-card h6 {
+        font-weight: 700;
+        color: #245b43;
+    }
+
+    .feature-card p {
+        font-size: .9rem;
+        color: #64748b;
+        margin-bottom: 0;
+        line-height: 1.6;
+    }
+
+    .login-panel {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 10px 35px rgba(0,0,0,.07);
+        border: 1px solid #e8f0eb;
+    }
+
+    .login-panel h3 {
+        font-weight: 800;
+        color: #176b48;
+    }
+
+    .login-card {
+        border: 1px solid #e5eee8;
+        border-radius: 14px;
+        padding: 18px;
+        margin-top: 16px;
+        transition: .2s;
+    }
+
+    .login-card:hover {
+        border-color: #35b276;
+        background: #fafffc;
+    }
+
+    .login-card h5 {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .login-btn {
+        width: 100%;
+        border-radius: 9px;
+        padding: 10px;
+        font-weight: 600;
+    }
+
+    .btn-green {
+        background: #35b276;
+        border-color: #35b276;
+        color: white;
+    }
+
+    .btn-green:hover {
+        background: #27945f;
+        border-color: #27945f;
+        color: white;
+    }
+
+    .main-footer {
+        color: #94a3b8;
+        font-size: .85rem;
+        text-align: center;
+        padding-top: 25px;
+    }
+
+    @media (max-width: 767px) {
+        .main-page {
+            padding: 15px 0;
+        }
+
+        .app-intro {
+            padding: 15px 10px 25px;
+        }
+
+        .login-panel {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="main-page">
+    <div class="container">
+
+        <div class="row g-4 align-items-start">
+
+            <!-- =========================
+                 CENTER / LEFT CONTENT
+            ========================== -->
+            <div class="col-lg-7">
+
+                <div class="app-intro">
+
+                    <div class="app-logo">
+                         <img src="{% static 'images/company_logo.png' %}" alt="Company Logo">
+                    </div>
+
+                    <div class="text-success fw-semibold mb-2">
+                        SMART WORKPLACE SOLUTION
+                    </div>
+
+                    <h1 class="app-title">
+                        Classroom Attendance 
+                        <br>
+                        System Application
+                    </h1>
+
+                    <p class="app-subtitle">
+                        ระบบบริหารจัดการการลงเวลาเรียน
+                        ด้วยเทคโนโลยี QR ช่วยให้การบันทึกเวลาเรียน
+                        เป็นเรื่องง่าย สะดวก รวดเร็ว และตรวจสอบได้
+                        ผ่านระบบออนไลน์
+                    </p>
+
+                    <hr class="my-4">
+
+                    <h4 class="fw-bold text-dark mb-3">
+                        <i class="bi bi-grid-fill text-success me-2"></i>
+                        ความสามารถของระบบ
+                    </h4>
+
+                    <div class="row g-3">
+
+                        <div class="col-sm-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <img src="{% static 'images/class_logo.png' %}" alt="Class Logo">
+                                </div>
+                                <h6>Classroom QR Attendance</h6>
+                                <p>
+                                    บันทึกลงเวลาเรียนผ่าน QR Code พร้อมข้อมูลตำแหน่ง 
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <img src="{% static 'images/qrcode_logo.png' %}" alt="QRcode Logo">
+                                </div>
+                                <h6>QR Management</h6>
+                                <p>
+                                    1)สร้าง ClassSession และ QR Code อัตโนมัติจากตาราง Schedule
+									และ 2)อาจารย์ สามารถสร้าง QR Code ได้เอง
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <img src="{% static 'images/employee_logo.png' %}" alt="employee Logo">
+                                </div>
+                                <h6>HR Management</h6>
+                                <p>
+                                    จัดการข้อมูลอาจารย์และเจ้าหน้าที่, นักศีกษา ผู้บริหาร
+                                    ข้อมูลคณะ และสิทธิ์ผู้ใช้งาน
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <img src="{% static 'images/timetable_logo.png' %}" alt="Schedule Logo">
+                                </div>
+                                <h6>Classroom Management</h6>
+                                <p>
+                                    กำหนดตารางเวลา วิชา อาคาร ห้องเรียน 
+                                    สำหรับการลงเวลาเรียนของนักศึกษา
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <img src="{% static 'images/report2_logo.png' %}" alt="Report2 Logo">
+                                </div>
+                                <h6>Classroom Reports</h6>
+                                <p>
+                                    รายงานสรุปเวลาเรียนของนักศึกษา สำหรับเอาจารย์
+                                    และผู้ดูแลระบบ รวมถึงผู้บริหาร
+                                </p>
+                            </div>
+                        </div>
+						<div class="col-sm-6">
+                            <div class="feature-card">
+                                <div class="feature-icon">
+                                    <img src="{% static 'images/history_logo.png' %}" alt="history Logo">>
+                                </div>
+                                <h6>Attendance History</h6>
+                                <p>
+                                    ตรวจสอบประวัติการลงเวลา
+                                    และสรุปข้อมูลการเรียน
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4 p-3 rounded-4"
+                         style="background:#e7f8ef;">
+
+                        <h5 class="fw-bold text-success">
+                            <i class="bi bi-lightbulb-fill me-2"></i>
+                            ประโยชน์ของแอปพลิเคชัน
+                        </h5>
+
+                        <ul class="mb-0 text-secondary">
+                            <li>ลดขั้นตอนและเวลาในการบันทึกเวลาเรียน</li>
+                            <li>เพิ่มความสะดวกในการตรวจสอบข้อมูลเวลาเรียน</li>
+                            <li>ช่วยให้ผู้บริหารติดตามข้อมูลเวลาเรียนได้อย่างเป็นระบบ</li>
+                            <li>ลดการใช้เอกสารและการจัดเก็บข้อมูลแบบเดิม</li>
+                            <li>เพิ่มประสิทธิภาพในการบริหารจัดการบุคลากร</li>
+                        </ul>
+
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- =========================
+                 RIGHT SIDE / LOGIN
+            ========================== -->
+            <div class="col-lg-5">
+
+                <div class="login-panel">
+
+                    <div class="text-center mb-4">
+                        <div class="feature-icon mx-auto mb-3"
+                             style="width:60px;height:60px;font-size:28px;">
+                            <img src="{% static 'images/qr_att_logo.png' %}" alt="QRcode Att Logo">
+                        </div>
+
+                        <h3>Classroom Attendance System</h3>
+
+                        <p class="text-secondary mb-0">
+                            Please select your access type
+                        </p>
+                    </div>
+
+
+                    <!-- USER LOGIN -->
+                    <div class="login-card">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-person-circle text-primary fs-3 me-3"></i>
+                            <div>
+                                <h5>User Login</h5>
+                                <small class="text-secondary">
+                                    สำหรับผู้ใช้งานระบบ
+                                </small>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'login' %}"
+                           class="btn btn-primary login-btn">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>
+                            Please press for login
+                        </a>
+                    </div>
+
+
+                    <!-- USER REGISTER -->
+                    <div class="login-card">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-person-plus-fill text-success fs-3 me-3"></i>
+                            <div>
+                                <h5>User Register</h5>
+                                <small class="text-secondary">
+                                    ลงทะเบียนผู้ใช้งานใหม่
+                                </small>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'signup' %}"
+                           class="btn btn-success login-btn">
+                            <i class="bi bi-pencil-square me-2"></i>
+                            Please press for register
+                        </a>
+                    </div>
+
+
+                    <!-- STAFF LOGIN -->
+                    <div class="login-card">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="bi bi-person-badge-fill text-dark fs-3 me-3"></i>
+                            <div>
+                                <h5>Staff Login</h5>
+                                <small class="text-secondary">
+                                    สำหรับเจ้าหน้าที่และผู้ดูแลระบบ
+                                </small>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'staff_login' %}"
+                           class="btn btn-dark login-btn">
+                            <i class="bi bi-shield-check me-2"></i>
+                            Please press for staff login
+                        </a>
+                    </div>
+					<div class="text-center mt-4">
+                        <small class="text-secondary">
+                            <i class="bi bi-lock-fill me-1"></i>
+                            Secure Attendance Management System
+                        </small>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="main-footer">
+            Classroom Attendance System Application
+            <br>
+            © {% now "Y" %} All Rights Reserved.
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+```
