@@ -85,7 +85,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'qrattendancedb',
         'USER': 'root',
-        'PASSWORD': 'Thasai8361',
+        'PASSWORD': 'vvvvv',
         'HOST': 'localhost',
         'PORT': '3306',
         'OPTIONS': {'charset': 'utf8mb4'},
@@ -165,7 +165,7 @@ DEFAULT_FROM_EMAIL = 'DailyRoom Booking Application <avasikarn2@gmail.com>'
 
 SITE_URL = "http://127.0.0.1:8000"
 
-TELEGRAM_BOT_TOKEN = '9060907547:AAHwA5Z512ed5Egr5Jc5zgNaLV0FjhK0E4'
+TELEGRAM_BOT_TOKEN = '4erttttttttrrrrr'
 
 # Chat ID บัญชี Telegram ส่วนตัวของ Main Staff
-TELEGRAM_MAIN_STAFF_CHAT_ID = '7843286955'
+TELEGRAM_MAIN_STAFF_CHAT_ID = '23468900'
